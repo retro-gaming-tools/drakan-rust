@@ -1,0 +1,20 @@
+[package]
+name = "recomp-runtime"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sha2 = "=0.10.8"
+lewton = "=0.10.2"
+# Shared by every runtime (the tool's tools/recomp/disc): `./port` mounts it,
+# and the generated repo carries it beside `runtime/`.
+recomp-disc = { path = "../disc" }
+# The same way: where settings and files go, and more of the launcher over time.
+recomp-host = { path = "../host" }
+# And the frame counter and notes drawn over the game.
+recomp-hud = { path = "../hud" }
+# 3D sound, shared the same way by the ports with "recompOpenAl" in port.json.
+recomp-audio3d = { path = "../audio3d" }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

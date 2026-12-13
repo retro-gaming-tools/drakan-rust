@@ -1,0 +1,9 @@
+[package]
+name = "recomp-audio3d"
+version = "0.1.0"
+edition = "2021"
+description = "3D sound shared by the recompiled games' runtimes: OpenAL Soft, loaded at run time, rendering into the runtime's own mix."
+
+# Standard library only, so every runtime can use it offline without a new
+# crate in the build image. OpenAL Soft itself is loaded at run time.
+[dependencies]

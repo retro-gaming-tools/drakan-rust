@@ -1,0 +1,28 @@
+1 ICON "icon.ico"
+
+1 VERSIONINFO
+FILEVERSION 0,60,0,0
+PRODUCTVERSION 0,60,0,0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "retro-gaming-tools"
+      VALUE "FileDescription", "Drakan: Order of the Flame - Rust"
+      VALUE "ProductName", "Drakan: Order of the Flame - Rust"
+      VALUE "FileVersion", "0.60-beta"
+      VALUE "ProductVersion", "0.60-beta"
+      VALUE "InternalName", "drakan-rust"
+      VALUE "OriginalFilename", "drakan-rust.exe"
+      VALUE "LegalCopyright", "Port: see LICENSE. Drakan: Order of the Flame belongs to its rights holders; no game data is included."
+      VALUE "Comments", "https://github.com/retro-gaming-tools/drakan-rust"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

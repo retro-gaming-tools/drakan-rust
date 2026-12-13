@@ -1,0 +1,37 @@
+{
+  "name": "drakan",
+  "title": "Drakan: Order of the Flame",
+  "needs": "Drakan: Order of the Flame with the official patch 445 (English, German, French or Italian; Spanish already patched)",
+  "recompVersion": "0.60-beta",
+  "recompRepo": "retro-gaming-tools/drakan-rust",
+  "recompCommand": "Drakan.exe",
+  "recompRegistry": [
+    "SOFTWARE\\Surreal\\Riot Engine\\Settings101=hex:01010000000000000000000000000000000000000000000000000000000000001a00000080020000e0010000100000000000000001000000000000000100000000000000000000000000000000000000070000000000000000000000"
+  ],
+  "recompFiles": {
+    "Drakan.exe": "d635997c70df4f476adb5f7a7c11183840ebb073c28320c67f5620daa896ec27",
+    "Dragon.rfl": "ec1642d4db17a0a34c1c13a1616d09d681f2bfaf225b56174ed5294373c72b93",
+    "RERES.dll": "c89cc9f692c4a3d34ad017fdfda73bc0daa802fcf01a61c8e6dd9db135c20dae",
+    "RERES.dll@de": "47498b7a872e17f4d7a9294f3510e0cac1c2ff580a185e2e55fee871b4808086",
+    "RERES.dll@fr": "39ac6763a09c7fc3758da8ef12c661ff05968c30962d825d02bf53e2c56872ac",
+    "RERES.dll@it": "a8b0c018679360253377f60651514a0e5e468e48b06958b78bf898eb12a3932b",
+    "RERES.dll@es": "35c85698da3fb976bdd947ff5b550d56e0bda647cc6e9589cabda3ed4d95d2e4"
+  },
+  "recompVersionNames": {
+    "Drakan.exe": "patch 445"
+  },
+  "recompOpenAl": true,
+  "launcherTheme": {
+    "style": "ornate",
+    "background": "261c12",
+    "panel": "1a2236",
+    "selected": "2a4a2a",
+    "border": "b48c4c",
+    "text": "ffffff",
+    "value": "ffe6a8",
+    "good": "a8d4ff",
+    "bad": "ffb050",
+    "dim": "d0c4ac",
+    "warning": "ffd870"
+  }
+}
