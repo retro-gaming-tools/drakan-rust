@@ -4,6 +4,7 @@ pub mod audio;
 pub mod bitmap_font;
 pub mod d3d;
 pub mod ddraw;
+pub(crate) mod developer;
 pub mod dinput;
 pub mod disc;
 pub mod dmusic;

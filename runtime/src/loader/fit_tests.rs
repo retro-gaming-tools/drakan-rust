@@ -116,6 +116,22 @@ fn a_broken_file_doesnt_fit() {
 }
 
 #[test]
+fn a_community_patchs_program_is_supported_and_named_though_its_code_differs() {
+    let aio = "0d0cbabc9a2603a9e467c8ee595806edd09c476ba37d9272f9badf0558bb598b";
+    let program = Module { file: "Drakan.exe", base: BASE, sha256: "aaaa", code: "", pointers: "", name: "patch 445" };
+    assert_eq!(fit(&program, b"", aio), Fit::Patched("AiO patch 2.174"));
+    let library = Module { file: "Dragon.rfl", ..program };
+    assert_ne!(fit(&library, b"", aio), Fit::Patched("AiO patch 2.174"));
+    // The program names the version, an untested file anywhere still warns.
+    let mut found = super::Found::default();
+    found.add(1, Fit::Patched("library's"));
+    assert_eq!(found, super::Found::default());
+    found.add(0, Fit::Patched("program's"));
+    found.add(2, Fit::Untested);
+    assert_eq!(found, super::Found { untested: true, patch: Some("program's") });
+}
+
+#[test]
 fn a_release_the_module_lists_is_supported_without_reading_it() {
     // A DLL's translated resources: one hash for each accepted version.
     let module = Module { file: "RERES.dll", base: BASE, sha256: "aaaa bbbb", code: "", pointers: "", name: "" };

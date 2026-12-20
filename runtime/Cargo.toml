@@ -13,6 +13,8 @@ recomp-disc = { path = "../disc" }
 recomp-host = { path = "../host" }
 # And the frame counter and notes drawn over the game.
 recomp-hud = { path = "../hud" }
+# And anti-aliasing (MSAA) for what is drawn with OpenGL.
+recomp-msaa = { path = "../msaa" }
 # 3D sound, shared the same way by the ports with "recompOpenAl" in port.json.
 recomp-audio3d = { path = "../audio3d" }
 

@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "drakan-rust"
-version = "0.60.0-beta"
+version = "0.70.0-beta"
 dependencies = [
  "recomp-runtime",
 ]
@@ -112,6 +112,10 @@ name = "recomp-hud"
 version = "0.1.0"
 
 [[package]]
+name = "recomp-msaa"
+version = "0.1.0"
+
+[[package]]
 name = "recomp-runtime"
 version = "0.1.0"
 dependencies = [
@@ -121,6 +125,7 @@ dependencies = [
  "recomp-disc",
  "recomp-host",
  "recomp-hud",
+ "recomp-msaa",
  "sha2",
 ]
 

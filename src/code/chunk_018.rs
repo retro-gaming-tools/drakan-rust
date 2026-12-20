@@ -10839,7 +10839,7 @@ pub fn f_11134340(cpu: &mut Cpu) {
  _ => { cpu.call(pc); return; }
  } }
 }
-pub fn f_11134560(cpu: &mut Cpu) {
+pub fn o_11134560(cpu: &mut Cpu) {
  if cpu.profiling { cpu.hit(0x11134560); }
  let mut pc: u32 = 0x11134560;
  loop { match pc {

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.70-beta (2026-12-20)
+
+- Game folders with UCyborg's unofficial AiO patch (2.174) or the Community Patch (155.07), and repacks that contain them, start now. The port uses such a folder as it is and never changes the patch's program files; it runs its own translation of patch 445 with the patch's data, so the patches' changes to the program itself aren't active, apart from the crash fixes below.
+- Player-made levels: a new row, *Player-made levels (developer mode)*, on the launcher's *Main* tab (*Off* by default) turns on the game's own developer mode, so New Game lists every level in the game folder, such as the Community Patch's added levels, and starts the one you pick.
+- Copy saves from the AiO patch: a new row on the *Main* tab copies the saves from the AiO patch's `Documents\My Games\Drakan\Saves` (on Linux also from a Wine prefix or a Steam Proton prefix) into the game's `Saves` folder. It never replaces a save and leaves the AiO folder as it was.
+- The *Max Fog Distance* bar in the game's Options > Graphics page now ranges from 39% to 199% (the game's label runs one percent low: that is about 40% to 200%, twice the original's top of 100%), as in the AiO and Community Patches. Up to the original's top nothing changes.
+- Lens flares work: the game's check of what hides a flare read an empty depth buffer, so every flare counted as hidden.
+- Crashes of the original fixed, written from scratch after UCyborg's AiO patch showed where to look: with bump mapping on, the ice on a frozen Arokh shows and the game no longer crashes when he shatters; leaving the difficulty screen, and something aiming at Rynn when she's gone, no longer crash it either.
+- The water no longer turns purple with bump mapping on.
+- Bump mapping is on by default now (it was off). The launcher's Graphics tab and `--bump-mapping=off` turn it off.
+- The speaker test's text no longer overlaps or gets cut off.
+
 ## 0.60-beta (2026-12-13)
 
 The first public release.

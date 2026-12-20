@@ -20,6 +20,7 @@ use recomp_host::settings::{settings_beside_program, settings_file, with_setting
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
 use std::sync::Mutex;
 
+mod aio_saves;
 mod message;
 mod speakers;
 pub use speakers::run as speaker_test;
@@ -189,6 +190,9 @@ enum Row {
     File,
     /// Picks the patch 445 file, for a base game without it.
     Patch,
+    /// Copies the saves the AiO patch made in `Documents` into the game's `Saves` folder.
+    /// Offered only while there are some the game folder lacks (`Choice::saves`).
+    AioSaves,
     Scale,
     /// Whether the graphics card or the processor draws Glide.
     Drawing,
@@ -258,12 +262,15 @@ struct Choice {
     /// Why it can't be used, in full, with the message page's title: what the patch's
     /// installer, or a failed unpack or copy, said. The folder row has only the status.
     problem: Option<(&'static str, String)>,
+    /// The AiO patch's saves the game folder lacks, and the folder they would go to.
+    saves: Option<(aio_saves::Offer, std::path::PathBuf)>,
 }
 
 impl Choice {
     fn of(game: &Game, installer: &Installer, folder: &str) -> Choice {
-        let mut choice = Choice { status: folder_status(game, folder), base: None, install: None, waiting: false, problem: None };
+        let mut choice = Choice { status: folder_status(game, folder), base: None, install: None, waiting: false, problem: None, saves: None };
         if choice.status.1 {
+            choice.find_saves(folder);
             return choice; // A game with patch 445.
         }
         match installer.examine(folder) {
@@ -281,9 +288,32 @@ impl Choice {
                 };
                 choice.waiting = choice.install.is_none();
                 choice.base = Some(base);
+                choice.find_saves(folder);
             }
         }
         choice
+    }
+
+    /// Looks for saves of the AiO patch that a game that can start doesn't have yet. A game on
+    /// a disc image, or anywhere that can't be written to, is copied before it starts, so the
+    /// offer waits for that.
+    fn find_saves(&mut self, folder: &str) {
+        self.saves = None;
+        if !self.status.1 {
+            return;
+        }
+        let game = self.install.clone().unwrap_or_else(|| std::path::PathBuf::from(folder));
+        if !game.is_dir() || !disc::is_writable(&game) {
+            return;
+        }
+        // The machine-wide search runs on its own thread (`aio_saves::start_search`): until it
+        // has ended there is nothing to offer, and `show` looks again when it has.
+        let Some(sources) = aio_saves::found_sources() else { return };
+        let target = aio_saves::saves_folder(&game);
+        let found = aio_saves::offer(&sources, &target);
+        if !found.copy.is_empty() {
+            self.saves = Some((found, target));
+        }
     }
 
     /// The language whose patch the launcher asks for, if it does.
@@ -978,7 +1008,7 @@ impl Sdl {
 fn folder_status(game: &Game, folder: &str) -> (String, bool) {
     if disc::is_image(std::path::Path::new(folder)) {
         return match loader::check_image(game, std::path::Path::new(folder)) {
-            Ok(_) => match loader::version_in(game) {
+            Ok(_) => match loader::version_in(game, folder) {
                 Some(name) => (format!("Found: {name}, disc image"), true),
                 None => ("Disc image found, unpacked at start".to_string(), true),
             },
@@ -991,7 +1021,7 @@ fn folder_status(game: &Game, folder: &str) -> (String, bool) {
     match loader::check_files(game, folder) {
         Ok(()) => {
             let disc = if disc::is_writable(std::path::Path::new(folder)) { "" } else { ", on disc" };
-            match loader::version_in(game) {
+            match loader::version_in(game, folder) {
                 Some(name) => (format!("Found: {name}{disc}"), true),
                 None if disc.is_empty() => ("Game files found".to_string(), true),
                 None => ("Game found on disc, copied at start".to_string(), true),
@@ -1380,7 +1410,13 @@ const FOOTER_ROWS: usize = 2;
 /// Who draws the 3D, the renderer and VSync are on Graphics, the original's sound options, the
 /// speakers and their test on Sound.
 fn rows(game: &Game, tab: Tab, choice: &Choice) -> Vec<Row> {
-    rows_for(game, tab, choice.offer().is_some())
+    let mut all = rows_for(game, tab, choice.offer().is_some());
+    // The AiO saves' row comes right after the rows that choose the game.
+    if tab == Tab::Main && choice.status.1 && choice.saves.is_some() {
+        let at = all.iter().position(|row| !matches!(row, Row::Folder | Row::File | Row::Patch)).unwrap_or(all.len());
+        all.insert(at, Row::AioSaves);
+    }
+    all
 }
 
 /// `rows`, with whether patch 445 is offered (the main tab's *Add patch 445* row) given.
@@ -1486,6 +1522,7 @@ fn label_of(game: &Game, row: Row) -> &'static str {
         Row::Folder => "Choose folder...",
         Row::File => "Choose a disc image or game file",
         Row::Patch => PATCH_LABEL,
+        Row::AioSaves => aio_saves::LABEL,
         Row::Scale => "3D resolution",
         Row::Drawing => "3D drawn by",
         Row::Display => "Display",
@@ -1564,6 +1601,11 @@ fn draw(sdl: &Sdl, game: &Game, settings: &Settings, choice: &Choice, warning: &
             Row::Patch => {
                 sdl.write_row(left, line, PATCH_LABEL, theme().text);
                 sdl.write_right(line, PATCH_ACTION, theme().dim);
+            }
+            Row::AioSaves => {
+                sdl.write_row(left, line, label, theme().text);
+                let count = choice.saves.as_ref().map_or(0, |(found, _)| found.copy.len());
+                sdl.write_right(line, &aio_saves::action(count), theme().dim);
             }
             Row::SkipLauncher if !status.1 => {
                 // Offered only once the game folder checks out.
@@ -1655,6 +1697,8 @@ pub fn snapshot(game: &Game, settings: &Settings) {
         picked => game_place(game, &installer, picked),
     };
     let settings = &Settings { folder: place, switches: settings.switches.clone(), mods: settings.mods.clone(), ..*settings };
+    // This run draws the launcher once, so it waits for the search of the AiO saves.
+    aio_saves::search_now();
     let mut choice = Choice::of(game, &installer, &settings.folder);
     println!("launcher status: {}", choice.status.0);
     // Printed first, so that a run without a window can test the checks.
@@ -1870,10 +1914,19 @@ fn hotkey_answer(index: usize, kind: u32, key: u32, button: u8) -> Option<u32> {
     }
 }
 
+/// Where `row` is in a new list of rows, so that the player's row stays selected when rows
+/// come or go; the old place, kept inside the list, when it's gone.
+fn reselect(all: &[Row], row: Row, selected: usize) -> usize {
+    all.iter().position(|other| *other == row).unwrap_or_else(|| selected.min(all.len().saturating_sub(1)))
+}
+
 pub fn show(game: &Game, mut settings: Settings) -> Outcome {
     let gave_folder = std::env::args().skip(1).any(|argument| !argument.starts_with("--"));
     load(game, &mut settings, gave_folder);
     let _ = THEME.set(Theme::parse(game.theme));
+    // The search for the AiO patch's saves can take seconds (a Steam Deck holds many Proton
+    // prefixes), so it runs beside the window and its row comes when it has finished.
+    aio_saves::start_search();
     let Some(sdl) = Sdl::open(game) else { return Outcome::Unavailable(settings) };
     let mut tab = Tab::Main;
     let arguments: Vec<String> = std::env::args().skip(1).collect();
@@ -1892,13 +1945,25 @@ pub fn show(game: &Game, mut settings: Settings) -> Outcome {
     // follow every change.
     let warn = |choice: &Choice, folder: &str| if choice.base.is_some() { None } else { folder_warning(game, folder) };
     let mut warning = warn(&choice, &settings.folder);
+    // Whether the warning lines hold the result of copying the AiO saves.
+    let mut saves_note = false;
     let mut checked = loader::check_choices(game, &settings);
     // Start is ready to press, unless the folder or the patch needs choosing first.
     let mut selected = next_row(&all, &choice);
     let mut event = Event([0; 128]);
+    // Whether the saves' search was over when `choice` was last made.
+    let mut searched = aio_saves::found_sources().is_some();
     let finished = loop {
         let mut result = None;
         let mut show_problem = false;
+        // The search has ended: the row appears, and the player's row stays selected.
+        if !searched && aio_saves::found_sources().is_some() {
+            searched = true;
+            let row = all[selected];
+            choice.find_saves(&settings.folder);
+            all = rows(game, tab, &choice);
+            selected = reselect(&all, row, selected);
+        }
         while unsafe { (sdl.poll)(&mut event) } {
             unsafe { (sdl.convert)(sdl.renderer, &mut event) };
             let kind = event.u32_at(0);
@@ -1946,6 +2011,10 @@ pub fn show(game: &Game, mut settings: Settings) -> Outcome {
                     all = rows(game, tab, &choice);
                     selected = 0;
                     note(&format!("tab {}", tab.label()));
+                    if saves_note {
+                        saves_note = false;
+                        warning = warn(&choice, &settings.folder);
+                    }
                 }
                 continue;
             }
@@ -2026,6 +2095,30 @@ pub fn show(game: &Game, mut settings: Settings) -> Outcome {
             // A hotkey's row waits for its new key.
             if step == 0 && matches!(row, Row::Hotkey(_)) {
                 waiting = true;
+                continue;
+            }
+            // The AiO patch's saves are copied at once. The row goes when none are left, and the
+            // result takes the hints' place until the tab changes.
+            if row == Row::AioSaves && step == 0 {
+                if let Some((found, target)) = choice.saves.take() {
+                    match aio_saves::copy(&found, &target) {
+                        Ok(copied) => {
+                            note(&format!("copied {copied} saves of the AiO patch into {}", target.display()));
+                            warning = Some(aio_saves::result_lines(copied));
+                            saves_note = true;
+                        }
+                        Err(problem) => {
+                            eprintln!("launcher: {problem}");
+                            if message::show(&sdl, game, "Saves", &problem) {
+                                result = Some(false);
+                                break;
+                            }
+                        }
+                    }
+                }
+                choice.find_saves(&settings.folder);
+                all = rows(game, tab, &choice);
+                selected = selected.min(all.len() - 1);
                 continue;
             }
             // Start with files that can't be used says why.
@@ -2329,5 +2422,36 @@ mod tests {
         assert_eq!(all.len(), hotkeys::HOTKEYS.len() + 1 + FOOTER_ROWS);
         assert_eq!(all[hotkeys::HOTKEYS.len()], Row::HotkeysReset);
         assert_eq!(label_of(&game, Row::Hotkey(0)), hotkeys::HOTKEYS[0].label);
+    }
+
+    fn choice_with_saves(ready: bool, saves: bool) -> Choice {
+        let offer = aio_saves::Offer { copy: vec![std::path::PathBuf::from("one.rsg")], already: 0 };
+        Choice { status: (String::new(), ready), base: None, install: None, waiting: false, problem: None, saves: saves.then(|| (offer, std::path::PathBuf::from("Saves"))) }
+    }
+
+    #[test]
+    fn the_aio_saves_row_comes_after_the_game_rows_and_only_when_there_is_something_to_copy() {
+        let game = game_with(&[], &[]);
+        let main = rows(&game, Tab::Main, &choice_with_saves(true, true));
+        assert_eq!(main[..3], [Row::Folder, Row::File, Row::AioSaves]);
+        assert_eq!(label_of(&game, Row::AioSaves), aio_saves::LABEL);
+        // None to copy, or a game that can't start yet: no row. Other tabs never have it.
+        assert!(!rows(&game, Tab::Main, &choice_with_saves(true, false)).contains(&Row::AioSaves));
+        assert!(!rows(&game, Tab::Main, &choice_with_saves(false, true)).contains(&Row::AioSaves));
+        assert!(!rows(&game, Tab::Advanced, &choice_with_saves(true, true)).contains(&Row::AioSaves));
+    }
+
+    #[test]
+    fn the_row_that_arrives_late_leaves_the_players_row_selected() {
+        let game = game_with(&[], &[]);
+        let before = rows(&game, Tab::Main, &choice_with_saves(true, false));
+        let after = rows(&game, Tab::Main, &choice_with_saves(true, true));
+        assert_eq!(after.len(), before.len() + 1);
+        // Whatever row the player is on stays the same row, as the new one shifts the rest.
+        for (index, row) in before.iter().enumerate() {
+            assert_eq!(after[reselect(&after, *row, index)], *row, "{row:?}");
+        }
+        // A row that is gone falls back to a row that exists.
+        assert!(reselect(&before, Row::AioSaves, before.len() + 5) < before.len());
     }
 }

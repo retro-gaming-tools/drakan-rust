@@ -158,6 +158,8 @@ impl GlScreen {
         }
         let made = (|| {
             let gl = Gl::load(address)?;
+            // Anti-aliasing's functions, from the same context (none: it stays off).
+            recomp_msaa::load(address);
             let (renderer, version) = (gl.string(gl::RENDERER), gl.string(gl::VERSION));
             let lower = renderer.to_lowercase();
             if !forced && ["llvmpipe", "softpipe", "swrast", "software"].iter().any(|name| lower.contains(name)) {
@@ -1058,14 +1060,11 @@ fn step_anti_aliasing(cpu: &mut Cpu) {
         crate::host::show_note(cpu, "Anti-aliasing can't be changed here");
         return;
     };
-    if most < 2 {
-        crate::host::show_note(cpu, &format!("Anti-aliasing: this graphics card offers none ({key})"));
-        return;
+    if most > 1 {
+        // The launcher row's values: Off, 2x, 4x, 8x.
+        crate::host::set_mod_choice(cpu, "anti_aliasing", recomp_msaa::choice_of(level));
     }
-    // The launcher row's values: Off, 2x, 4x, 8x.
-    crate::host::set_mod_choice(cpu, "anti_aliasing", match level { 2 => 1, 4 => 2, 8 => 3, _ => 0 });
-    let text = if level > 1 { format!("Anti-aliasing {level}x ({key})") } else { format!("Anti-aliasing off ({key})") };
-    crate::host::show_note(cpu, &text);
+    crate::host::show_note(cpu, &recomp_msaa::note(level, most, &key));
 }
 
 /// A script's `hotkey:NAME` step: does what pressing that hotkey's key does.

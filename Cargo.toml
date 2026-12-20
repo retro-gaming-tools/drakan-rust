@@ -1,6 +1,6 @@
 [package]
 name = "drakan-rust"
-version = "0.60.0-beta"
+version = "0.70.0-beta"
 edition = "2021"
 
 [dependencies]

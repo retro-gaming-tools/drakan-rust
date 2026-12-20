@@ -15,6 +15,19 @@ use recomp_audio3d::{Layout, RATE};
 /// Frames put in the stream at a time, and how far ahead of the device.
 const CHUNK: usize = 735;
 const PANEL: [f32; 4] = [MARGIN, 36.0, WIDTH - 2.0 * MARGIN, 174.0];
+/// The text under the title: where it starts, how far apart its lines are, and
+/// the most there are (three messages of two lines each).
+const LINES_TOP: f32 = PANEL[1] + 18.0;
+const LINE_STEP: f32 = font::SMALL.height;
+const MOST_LINES: usize = 6;
+/// The line saying what plays, and the listener in the middle.
+const DOING_Y: f32 = 127.0;
+const YOU_Y: f32 = 175.0;
+
+/// What the page says when the device offers fewer channels than the layout has.
+fn too_few(offered: usize, layout: Layout) -> String {
+    format!("The system offers {offered} channels: {} needs {}. Check its sound settings.", layout_name(layout), layout.channels())
+}
 
 fn say(text: &str) {
     println!("speaker test: {text}");
@@ -60,15 +73,15 @@ pub(super) fn layout_of_settings(game: &Game, settings: &super::Settings) -> Lay
 fn boxes(layout: Layout) -> Vec<[f32; 4]> {
     match layout {
         Layout::Surround => vec![
-            [22.0, 118.0, 90.0, 20.0],
-            [208.0, 118.0, 90.0, 20.0],
-            [115.0, 118.0, 90.0, 20.0],
-            [115.0, 142.0, 90.0, 20.0],
-            [22.0, 186.0, 90.0, 20.0],
-            [208.0, 186.0, 90.0, 20.0],
+            [22.0, 140.0, 90.0, 16.0],
+            [208.0, 140.0, 90.0, 16.0],
+            [115.0, 140.0, 90.0, 16.0],
+            [115.0, 158.0, 90.0, 16.0],
+            [22.0, 190.0, 90.0, 16.0],
+            [208.0, 190.0, 90.0, 16.0],
         ],
-        Layout::Quad => vec![[34.0, 122.0, 100.0, 20.0], [186.0, 122.0, 100.0, 20.0], [34.0, 184.0, 100.0, 20.0], [186.0, 184.0, 100.0, 20.0]],
-        Layout::Stereo | Layout::Headphones | Layout::Matrix => vec![[34.0, 122.0, 100.0, 20.0], [186.0, 122.0, 100.0, 20.0]],
+        Layout::Quad => vec![[34.0, 144.0, 100.0, 20.0], [186.0, 144.0, 100.0, 20.0], [34.0, 189.0, 100.0, 20.0], [186.0, 189.0, 100.0, 20.0]],
+        Layout::Stereo | Layout::Headphones | Layout::Matrix => vec![[34.0, 144.0, 100.0, 20.0], [186.0, 144.0, 100.0, 20.0]],
     }
 }
 
@@ -122,15 +135,15 @@ fn page(sdl: &Sdl, game: &Game, test: &SpeakerTest, lines: &[(String, bool)], fr
     sdl.rect(PANEL, shade(theme().border, -45), false);
     let left = MARGIN + 4.0;
     sdl.write(left, PANEL[1] + 2.0, &format!("Speaker test: {}", layout_name(test.layout())), theme().value);
-    let mut y = PANEL[1] + 20.0;
+    let mut y = LINES_TOP;
     for (line, bad) in lines {
         for part in wrap(line, SMALL_LONGEST).into_iter().take(2) {
             sdl.write_small(left, y, &part, if *bad { theme().bad } else { theme().text });
-            y += 10.0;
+            y += LINE_STEP;
         }
     }
     let (lit, doing) = showing(test, frame);
-    sdl.write_small((WIDTH - font::SMALL.text_width(&doing)) / 2.0, 108.0, &doing, theme().value);
+    sdl.write_small((WIDTH - font::SMALL.text_width(&doing)) / 2.0, DOING_Y, &doing, theme().value);
     for (speaker, area) in boxes(test.layout()).iter().enumerate() {
         let chosen = lit == Some(speaker);
         sdl.panel(*area, chosen);
@@ -138,7 +151,7 @@ fn page(sdl: &Sdl, game: &Game, test: &SpeakerTest, lines: &[(String, bool)], fr
         let [x, y, width, height] = *area;
         sdl.write_small(x + (width - font::SMALL.text_width(label)) / 2.0, y + (height - font::SMALL.height) / 2.0, label, theme().text);
     }
-    sdl.write_small((WIDTH - font::SMALL.text_width("You")) / 2.0, 166.0, "You", theme().dim);
+    sdl.write_small((WIDTH - font::SMALL.text_width("You")) / 2.0, YOU_Y, "You", theme().dim);
     let hint = format!("Esc, B or a click: {leave}");
     sdl.write_small((WIDTH - font::SMALL.text_width(&hint)) / 2.0, HEIGHT - 22.0, &hint, theme().dim);
 }
@@ -246,7 +259,7 @@ pub(super) fn play(sdl: &Sdl, game: &Game, leave: &str, layout: Layout) {
             lines.push((format!("Device: {} ({})", plain_letters(&output.device), output.driver), false));
             match output.offered {
                 Some((offered, _)) if (offered as usize) < channels => {
-                    lines.push((format!("The system offers {offered} channels: {} needs {channels}. Set the speakers up in the system's sound settings.", layout_name(test.layout())), true))
+                    lines.push((too_few(offered as usize, test.layout()), true))
                 }
                 Some((offered, rate)) => lines.push((format!("The system offers {offered} channels at {rate} Hz."), false)),
                 None => lines.push(("The system didn't say how many channels it offers.".to_string(), false)),
@@ -301,8 +314,9 @@ pub(super) fn picture(game: &Game, name: &str) {
     };
     let test = SpeakerTest::with_layout(wanted_layout());
     let lines = [
-        ("Device: HDMI / DisplayPort 5.1 (pipewire)".to_string(), false),
-        ("The system offers 6 channels at 48000 Hz.".to_string(), false),
+        // Long ones, so that the picture shows the page at its fullest.
+        ("Device: Ryzen HD Audio Controller Analog Stereo (pipewire)".to_string(), false),
+        (too_few(2, Layout::Surround), true),
         (renderer_line(&test), !test.has_circle()),
     ];
     TAKING_PICTURE.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -316,6 +330,33 @@ pub(super) fn picture(game: &Game, name: &str) {
 mod tests {
     use super::*;
     use recomp_audio3d::speaker_test::speakers;
+
+    #[test]
+    fn the_speaker_tests_text_and_boxes_stay_clear_of_each_other() {
+        let small = font::SMALL.height;
+        assert!(LINES_TOP >= PANEL[1] + 2.0 + font::NORMAL.height, "under the title");
+        assert!(LINE_STEP >= small, "the lines of text overlap");
+        assert!(LINES_TOP + MOST_LINES as f32 * LINE_STEP <= DOING_Y, "the text runs into what's playing");
+        for layout in [Layout::Stereo, Layout::Headphones, Layout::Surround, Layout::Quad] {
+            let boxes = boxes(layout);
+            for (index, [x, y, width, height]) in boxes.iter().copied().enumerate() {
+                assert!(y >= DOING_Y + small && height >= small && y + height <= PANEL[1] + PANEL[3], "{layout:?}");
+                assert!(y + height <= YOU_Y || y >= YOU_Y + small || x + width <= (WIDTH - font::SMALL.text_width("You")) / 2.0 || x >= (WIDTH + font::SMALL.text_width("You")) / 2.0, "{layout:?}");
+                for other in &boxes[index + 1..] {
+                    assert!(x + width <= other[0] || other[0] + other[2] <= x || y + height <= other[1] || other[1] + other[3] <= y, "{layout:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_warning_of_too_few_channels_is_shown_whole() {
+        for layout in [Layout::Surround, Layout::Quad] {
+            for offered in 1..layout.channels() {
+                assert!(wrap(&too_few(offered, layout), SMALL_LONGEST).len() <= 2, "{}", too_few(offered, layout));
+            }
+        }
+    }
 
     #[test]
     fn the_test_is_of_the_layout_the_rows_name() {

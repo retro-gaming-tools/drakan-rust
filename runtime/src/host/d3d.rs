@@ -348,6 +348,8 @@ pub struct D3d {
     pub shown: Option<usize>,
     /// Surfaces freed since the start, for the heap log line.
     freed: u64,
+    /// See `set_depth_area`.
+    depth_area: Option<[i32; 4]>,
 }
 
 fn identity() -> [f32; 16] {
@@ -404,6 +406,7 @@ impl D3d {
             frames: 0,
             shown: None,
             freed: 0,
+            depth_area: None,
         }
     }
 }
@@ -1057,10 +1060,52 @@ fn lock(cpu: &mut Cpu) -> u32 {
                 renderer.read_back(cpu, target, at, surface.pitch, surface.format, surface.width, surface.height);
             }
             state.surfaces.get_mut(&this).unwrap().locked_target = true;
+        } else if state.surfaces[&this].format.depth {
+            read_depth_back(cpu, state, this, at);
         }
         write_surface_description(cpu, description, &state.surfaces[&this]);
     });
     OK
+}
+
+/// For mods: the part (left, top, right, bottom) of a depth buffer that a `Lock` of it has to
+/// fill, all of it with `None`. Reading the whole depth back from the card is slow at high
+/// resolutions, and the game locks all of it to look at a few pixels (the lens flares).
+pub fn set_depth_area(cpu: &mut Cpu, area: Option<[i32; 4]>) {
+    d3d(cpu).depth_area = area;
+}
+
+/// Copies the card's depth into a locked depth surface's guest memory at `at`.
+fn read_depth_back(cpu: &mut Cpu, state: &mut D3d, object: u32, at: u32) {
+    let Some(target) = state.depth_target(object) else { return };
+    let area = state.depth_area;
+    let Some(renderer) = state.renderer.as_mut() else { return };
+    let surface = &state.surfaces[&object];
+    let (width, height) = (renderer.targets[target].width.min(surface.width as i32), renderer.targets[target].height.min(surface.height as i32));
+    let Some([left, top, right, bottom]) = area_within(area, width, height) else { return };
+    let mut depths = renderer.read_depth(target, [left, top, right, bottom]).into_iter();
+    for y in top..bottom {
+        for x in left..right {
+            let value = depth_value(depths.next().unwrap_or(1.0), surface.format.masks[0]);
+            write_pixel(cpu, at + y as u32 * surface.pitch, x as u32, surface.format.bytes(), value);
+        }
+    }
+}
+
+/// The part of `area` (everything with `None`) inside a surface, `None` when there is none.
+fn area_within(area: Option<[i32; 4]>, width: i32, height: i32) -> Option<[i32; 4]> {
+    let [left, top, right, bottom] = area.unwrap_or([0, 0, width, height]);
+    let inside = [left.max(0), top.max(0), right.min(width), bottom.min(height)];
+    (inside[0] < inside[2] && inside[1] < inside[3]).then_some(inside)
+}
+
+/// A depth from 0 (near) to 1 (far) as a depth surface with this mask holds it.
+fn depth_value(depth: f32, mask: u32) -> u32 {
+    if mask == 0 {
+        return 0;
+    }
+    let shift = mask.trailing_zeros();
+    ((depth.clamp(0.0, 1.0) as f64 * (mask >> shift) as f64).round() as u32) << shift
 }
 
 fn unlock(cpu: &mut Cpu) -> u32 {
@@ -1110,6 +1155,13 @@ impl D3d {
         let index = renderer.add_target(width as i32, height as i32).ok()?;
         self.surfaces.get_mut(&object)?.target = Some(index);
         Some(index)
+    }
+
+    /// The framebuffer whose depth a depth surface stands for: that of the surface it is
+    /// attached to, else the device's.
+    fn depth_target(&self, object: u32) -> Option<usize> {
+        let owner = self.surfaces.values().find(|surface| surface.target.is_some() && surface.attached.contains(&object));
+        owner.or_else(|| self.surfaces.get(&self.target))?.target
     }
 
     fn flush(&mut self, _cpu: &mut Cpu) {
@@ -1374,7 +1426,7 @@ pub fn current_frame(cpu: &Cpu) -> Option<(u32, u32, Vec<u8>)> {
 // ---------------------------------------------------------------- Direct3D
 
 /// Whether bump mapping is on: `--bump-mapping=on` or `off` (`RECOMP_BUMP_MAPPING`) when given,
-/// else the launcher's *Bump mapping* row (`mods/bump_mapping.rs`, off by default). The engine
+/// else the launcher's *Bump mapping* row (`mods/bump_mapping.rs`, on by default). The engine
 /// only uses it when the device reports the two bump texture operations and the settings'
 /// graphics flag 0x100 is set (`Drakan.exe` 0x43ce60 sets its device flags 0x800 and 0x1000 from
 /// the caps, 0x43d0b0 clears them when the flag is off).
@@ -1389,10 +1441,9 @@ fn bump_mapping(cpu: &Cpu) -> bool {
 /// the level now and the most the card offers, or `None` when nothing is drawn with the card yet.
 pub(crate) fn step_msaa(cpu: &mut Cpu) -> Option<(i32, i32)> {
     let state = d3d(cpu);
-    let gl = state.gl?;
     let renderer = state.renderer.as_mut()?;
-    let most = gl.max_samples();
-    let wanted = crate::host::gl::next_msaa(renderer.samples, most);
+    let most = recomp_msaa::card().map_or(1, |card| card.most());
+    let wanted = recomp_msaa::next(renderer.samples, most);
     if wanted != renderer.samples {
         renderer.set_samples(wanted);
         eprintln!("anti-aliasing {wanted}x (changed in the game, the card offers {most}x)");
@@ -1403,12 +1454,7 @@ pub(crate) fn step_msaa(cpu: &mut Cpu) -> Option<(i32, i32)> {
 /// The samples per pixel the launcher's *Anti-aliasing* row asks for (`mods/anti_aliasing.rs`:
 /// Off, 2x, 4x, 8x; the file's name sorts it first on the Graphics tab); `--msaa=N` wins over it.
 fn row_msaa(cpu: &Cpu) -> i32 {
-    match crate::host::mod_choice(cpu, "anti_aliasing") {
-        Some(1) => 2,
-        Some(2) => 4,
-        Some(3) => 8,
-        _ => 1,
-    }
+    recomp_msaa::of_choice(crate::host::mod_choice(cpu, "anti_aliasing"))
 }
 
 /// What the original's settings window held: `Settings101`'s graphics flags at 0x20. The window
@@ -2652,32 +2698,9 @@ pub struct Target {
     pub width: i32,
     pub height: i32,
     /// The multisampled copy the game's drawing goes to when anti-aliasing is on, made at the
-    /// first draw.
-    samples: Option<Samples>,
-    /// Which of the texture and the samples holds the newer picture.
-    newer: Newer,
-    /// Making the samples failed: the target is drawn plainly.
-    samples_failed: bool,
-}
-
-/// A target's multisampled framebuffer: colour and depth renderbuffers.
-struct Samples {
-    framebuffer: u32,
-    color: u32,
-    depth: u32,
-}
-
-/// Which copy of a target's picture is current. Drawing goes to the samples; everything that
-/// reads or writes the texture first brings the two together (`Renderer::resolve`,
-/// `Renderer::drawing`).
-#[derive(Clone, Copy, PartialEq, Debug)]
-enum Newer {
-    /// The same picture (or there are no samples).
-    Neither,
-    /// Drawn since the last resolve: the texture is behind.
-    Samples,
-    /// Written to the texture by a blit: the samples are behind.
-    Texture,
+    /// first draw (`recomp_msaa`). Everything that reads or writes the texture first brings the
+    /// two together (`Renderer::resolve`, `Renderer::drawing`).
+    msaa: recomp_msaa::Multisampled,
 }
 
 pub struct Renderer {
@@ -2803,7 +2826,7 @@ impl Renderer {
         let picture = gl.texture(gl::NEAREST);
         println!("Direct3D draws with OpenGL on {}", gl.string(gl::RENDERER));
         crate::sys::catch_faults();
-        let samples = gl.msaa_samples(msaa);
+        let samples = recomp_msaa::card().map_or(1, |card| card.level(recomp_msaa::chosen(msaa)));
         Ok(Renderer { gl, program, uniforms, array, buffer, targets: Vec::new(), batch: None, vertices: Vec::new(), picture, picture_program, textures_to_delete: Vec::new(), samples })
     }
 
@@ -2833,48 +2856,8 @@ impl Renderer {
             (gl.clear_depth)(1.0);
             (gl.clear)(gl::COLOR_BUFFER_BIT | gl::DEPTH_BUFFER_BIT);
         }
-        self.targets.push(Target { framebuffer, texture, depth, width, height, samples: None, newer: Newer::Neither, samples_failed: false });
+        self.targets.push(Target { framebuffer, texture, depth, width, height, msaa: recomp_msaa::Multisampled::new() });
         Ok(self.targets.len() - 1)
-    }
-
-    /// Gives a target its multisampled framebuffer, empty, with the texture as the newer picture
-    /// so the first draw starts from what it holds.
-    fn make_samples(&mut self, index: usize) {
-        let gl = self.gl;
-        let (width, height) = (self.targets[index].width, self.targets[index].height);
-        let count = self.samples;
-        let (mut color, mut depth, mut framebuffer) = (0, 0, 0);
-        let status = unsafe {
-            (gl.gen_renderbuffers)(1, &mut color);
-            (gl.bind_renderbuffer)(gl::RENDERBUFFER, color);
-            (gl.renderbuffer_storage_multisample)(gl::RENDERBUFFER, count, gl::RGBA8, width, height);
-            (gl.gen_renderbuffers)(1, &mut depth);
-            (gl.bind_renderbuffer)(gl::RENDERBUFFER, depth);
-            (gl.renderbuffer_storage_multisample)(gl::RENDERBUFFER, count, gl::DEPTH_COMPONENT32F, width, height);
-            (gl.gen_framebuffers)(1, &mut framebuffer);
-            (gl.bind_framebuffer)(gl::FRAMEBUFFER, framebuffer);
-            (gl.framebuffer_renderbuffer)(gl::FRAMEBUFFER, gl::COLOR_ATTACHMENT0, gl::RENDERBUFFER, color);
-            (gl.framebuffer_renderbuffer)(gl::FRAMEBUFFER, gl::DEPTH_ATTACHMENT, gl::RENDERBUFFER, depth);
-            (gl.check_framebuffer)(gl::FRAMEBUFFER)
-        };
-        if status != gl::FRAMEBUFFER_COMPLETE || unsafe { (gl.get_error)() } != 0 {
-            eprintln!("anti-aliasing: a {width}x{height} target can't have {count} samples (status {status:#x}); it is drawn plainly");
-            self.targets[index].samples_failed = true;
-            return;
-        }
-        unsafe {
-            (gl.viewport)(0, 0, width, height);
-            (gl.disable)(gl::SCISSOR_TEST);
-            (gl.color_mask)(1, 1, 1, 1);
-            (gl.depth_mask)(1);
-            (gl.clear_color)(0.0, 0.0, 0.0, 1.0);
-            (gl.clear_depth)(1.0);
-            (gl.clear)(gl::COLOR_BUFFER_BIT | gl::DEPTH_BUFFER_BIT);
-        }
-        eprintln!("anti-aliasing: a {width}x{height} target with {count} samples");
-        let target = &mut self.targets[index];
-        target.samples = Some(Samples { framebuffer, color, depth });
-        target.newer = Newer::Texture;
     }
 
     /// Changes the samples per pixel while the game runs (the anti-aliasing hotkey): what the
@@ -2882,20 +2865,10 @@ impl Renderer {
     /// each target gets a new one, with the new count, at its next draw.
     fn set_samples(&mut self, wanted: i32) {
         self.flush();
-        let gl = self.gl;
-        for index in 0..self.targets.len() {
-            self.resolve(index);
-            let target = &mut self.targets[index];
-            if let Some(samples) = target.samples.take() {
-                unsafe {
-                    (gl.bind_framebuffer)(gl::FRAMEBUFFER, 0);
-                    (gl.delete_framebuffers)(1, &samples.framebuffer);
-                    (gl.delete_renderbuffers)(1, &samples.color);
-                    (gl.delete_renderbuffers)(1, &samples.depth);
-                }
+        if let Some(card) = recomp_msaa::card() {
+            for target in &mut self.targets {
+                target.msaa.clear(card, target.framebuffer, target.width, target.height);
             }
-            target.samples_failed = false;
-            target.newer = Newer::Neither;
         }
         self.samples = wanted;
     }
@@ -2903,48 +2876,32 @@ impl Renderer {
     /// The framebuffer the game's drawing on a target goes to: its multisampled one when there
     /// is one (then it holds the newer picture), else the target's own.
     fn drawing(&mut self, index: usize) -> u32 {
-        if self.samples > 1 && self.targets[index].samples.is_none() && !self.targets[index].samples_failed {
-            self.make_samples(index);
-        }
-        let Some(framebuffer) = self.targets[index].samples.as_ref().map(|samples| samples.framebuffer) else {
-            return self.targets[index].framebuffer;
-        };
-        if self.targets[index].newer == Newer::Texture {
+        let target = &mut self.targets[index];
+        let Some(card) = recomp_msaa::card() else { return target.framebuffer };
+        let shape = recomp_msaa::Shape { width: target.width, height: target.height, count: self.samples, far: 1.0 };
+        let drawing = target.msaa.drawing(card, shape, target.framebuffer, None);
+        if drawing.start_from_texture {
             // The texture was written to since: start from it. Drawing it as a picture rather
             // than blitting, as a blit onto samples needs rules of its own.
-            let (texture, width, height) = (self.targets[index].texture, self.targets[index].width, self.targets[index].height);
+            let (texture, width, height) = (target.texture, target.width, target.height);
             let whole = [0, 0, width, height];
-            self.draw_texture(framebuffer, (width, height), texture, (width, height), whole, whole, false);
+            self.draw_texture(drawing.framebuffer, (width, height), texture, (width, height), whole, whole, false);
         }
-        self.targets[index].newer = Newer::Samples;
-        framebuffer
+        drawing.framebuffer
     }
 
     /// Copies the samples into the target's texture, if drawing has changed them since.
     fn resolve(&mut self, index: usize) {
-        let gl = self.gl;
         let target = &mut self.targets[index];
-        if target.newer != Newer::Samples {
-            return;
+        if let Some(card) = recomp_msaa::card() {
+            target.msaa.resolve(card, target.framebuffer, target.width, target.height);
         }
-        if let Some(samples) = &target.samples {
-            unsafe {
-                (gl.bind_framebuffer)(gl::READ_FRAMEBUFFER, samples.framebuffer);
-                (gl.bind_framebuffer)(gl::DRAW_FRAMEBUFFER, target.framebuffer);
-                (gl.disable)(gl::SCISSOR_TEST);
-                (gl.color_mask)(1, 1, 1, 1);
-                (gl.blit_framebuffer)(0, 0, target.width, target.height, 0, 0, target.width, target.height, gl::COLOR_BUFFER_BIT, gl::NEAREST as u32);
-            }
-        }
-        target.newer = Newer::Neither;
     }
 
     /// Notes that something wrote to a target's texture directly (after `resolve`), so its
     /// samples have to start from the texture at the next draw.
     fn texture_written(&mut self, index: usize) {
-        if self.targets[index].samples.is_some() {
-            self.targets[index].newer = Newer::Texture;
-        }
+        self.targets[index].msaa.written();
     }
 
     /// Starts or continues a batch with this state.
@@ -3202,6 +3159,29 @@ impl Renderer {
         (t.width as usize, t.height as usize, pixels)
     }
 
+    /// The depths in a part of a target (left, top, right, bottom, inside it), top row first.
+    fn read_depth(&mut self, target: usize, [left, top, right, bottom]: [i32; 4]) -> Vec<f32> {
+        self.flush();
+        let drawn = self.drawing(target);
+        let gl = self.gl;
+        let own = self.targets[target].framebuffer;
+        let mut depths = vec![1.0f32; ((right - left) * (bottom - top)) as usize];
+        unsafe {
+            if drawn != own {
+                // Samples can't be read: one of each pixel goes to the target's own depth, which
+                // has the same format and is unused while there are samples.
+                (gl.bind_framebuffer)(gl::READ_FRAMEBUFFER, drawn);
+                (gl.bind_framebuffer)(gl::DRAW_FRAMEBUFFER, own);
+                (gl.disable)(gl::SCISSOR_TEST);
+                (gl.depth_mask)(1);
+                (gl.blit_framebuffer)(left, top, right, bottom, left, top, right, bottom, gl::DEPTH_BUFFER_BIT, gl::NEAREST as u32);
+            }
+            (gl.bind_framebuffer)(gl::READ_FRAMEBUFFER, own);
+            (gl.read_pixels)(left, top, right - left, bottom - top, gl::DEPTH_COMPONENT, gl::FLOAT, depths.as_mut_ptr() as *mut c_void);
+        }
+        depths
+    }
+
     /// Copies a target into guest memory in the surface's format, for a Lock.
     fn read_back(&mut self, cpu: &mut Cpu, target: usize, at: u32, pitch: u32, format: Format, width: u32, height: u32) {
         self.flush();
@@ -3364,6 +3344,36 @@ mod tests {
         assert!(cpu.host.quarantine.contains(&block));
         // The pixels and the surface object itself.
         assert_eq!(cpu.host.quarantine.len(), waiting + 2);
+    }
+
+    #[test]
+    fn depths_fill_the_range_of_their_surface() {
+        assert_eq!([0.0, 1.0, 0.5, -1.0, 2.0].map(|depth| depth_value(depth, 0xffff)), [0, 0xffff, 0x8000, 0, 0xffff]);
+        assert_eq!(depth_value(1.0, 0xff_ffff), 0xff_ffff);
+        assert_eq!(depth_value(1.0, 0xffff_ff00), 0xffff_ff00, "24 bits above the stencil's");
+        assert_eq!(depth_value(1.0, 0), 0);
+    }
+
+    #[test]
+    fn a_depth_area_is_cut_to_its_surface() {
+        assert_eq!(area_within(None, 640, 480), Some([0, 0, 640, 480]));
+        assert_eq!(area_within(Some([-3, 475, 8, 486]), 640, 480), Some([0, 475, 8, 480]));
+        assert_eq!(area_within(Some([640, 10, 651, 21]), 640, 480), None);
+    }
+
+    #[test]
+    fn a_depth_surface_stands_for_the_target_it_is_attached_to() {
+        let mut cpu = test_cpu();
+        let (shown, other) = (new_surface(&mut cpu, 4, 4, Format::RGB565, CAPS_3DDEVICE), new_surface(&mut cpu, 4, 4, Format::RGB565, CAPS_3DDEVICE));
+        let depth = new_surface(&mut cpu, 4, 4, Format::Z16, CAPS_ZBUFFER);
+        let state = d3d(&mut cpu);
+        state.surfaces.get_mut(&shown).unwrap().target = Some(0);
+        state.surfaces.get_mut(&other).unwrap().target = Some(1);
+        assert_eq!(state.depth_target(depth), None);
+        state.target = shown;
+        assert_eq!(state.depth_target(depth), Some(0), "attached to nothing: the device's");
+        state.surfaces.get_mut(&other).unwrap().attached.push(depth);
+        assert_eq!(state.depth_target(depth), Some(1));
     }
 
     #[test]

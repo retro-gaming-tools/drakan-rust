@@ -40,10 +40,33 @@ impl Module {
     }
 }
 
-/// The name of the version in a folder or disc image that passed `check_files` or
-/// `check_image`: its files match the hashes, so it's the version the program's module names.
-pub(crate) fn version_in(game: &Game) -> Option<&'static str> {
-    Some(game.modules.first()?.name).filter(|name| !name.is_empty())
+mod patched;
+
+/// What a folder or disc image that passed its check holds.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Found {
+    /// Whether any file is of a release nobody tried.
+    pub untested: bool,
+    /// The community patch its program comes from, if it's one.
+    pub patch: Option<&'static str>,
+}
+
+impl Found {
+    /// Takes note of one module's file. The program is the first module.
+    fn add(&mut self, index: usize, fit: Fit) {
+        match fit {
+            Fit::Untested => self.untested = true,
+            Fit::Patched(name) if index == 0 => self.patch = Some(name),
+            _ => {}
+        }
+    }
+}
+
+/// The name of the version in a folder or disc image that passed `check_files` or `check_image`:
+/// a community patch's, or the one the program's module names.
+pub(crate) fn version_in(game: &Game, place: &str) -> Option<&'static str> {
+    let patch = found_in(game, place).and_then(|found| found.patch);
+    patch.or(Some(game.modules.first()?.name)).filter(|name| !name.is_empty())
 }
 
 /// Larger than any program of the game: nothing bigger is read as one.
@@ -54,6 +77,8 @@ const LARGEST_PROGRAM: usize = 16 << 20;
 pub(crate) enum Fit {
     /// A release the module accepts by its hash.
     Supported,
+    /// A program changed by the community patch of this name (`patched.rs`).
+    Patched(&'static str),
     /// Another release, such as a translation, whose code and every address of
     /// it in its data are the translated one's: the code fits it, and its data
     /// comes from the player's file. Nobody tried it.
@@ -66,6 +91,9 @@ pub(crate) enum Fit {
 fn fit(module: &Module, data: &[u8], found: &str) -> Fit {
     if module.accepts(found) {
         return Fit::Supported;
+    }
+    if let Some(patched) = patched::find(module.file, found) {
+        return Fit::Patched(patched.name);
     }
     let image = (data.len() <= LARGEST_PROGRAM).then(|| pe::Image::parse(data)).flatten();
     let Some(mut image) = image else { return Fit::Different("not a program this can read") };
@@ -80,13 +108,17 @@ fn fit(module: &Module, data: &[u8], found: &str) -> Fit {
     }
 }
 
+fn sha256(data: &[u8]) -> String {
+    Sha256::digest(data).iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
 /// Checks a file against a module, and writes its hash and the verdict to
 /// `recomp.log`, so a player's log says which version they have even when it
 /// isn't a supported one. Once per file and contents, since the launcher
 /// checks again whenever the folder changes.
 fn checked_file(module: &Module, place: &str, data: &[u8]) -> Fit {
     static LOGGED: std::sync::Mutex<Vec<(String, Fit)>> = std::sync::Mutex::new(Vec::new());
-    let found: String = Sha256::digest(data).iter().map(|byte| format!("{byte:02x}")).collect();
+    let found = sha256(data);
     let key = format!("{} {} {place} {found}", module.file, module.sha256);
     let mut logged = LOGGED.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     if let Some(&(_, verdict)) = logged.iter().find(|(known, _)| *known == key) {
@@ -95,6 +127,7 @@ fn checked_file(module: &Module, place: &str, data: &[u8]) -> Fit {
     let verdict = fit(module, data, &found);
     let words = match verdict {
         Fit::Supported => "supported".to_string(),
+        Fit::Patched(name) => format!("supported ({name})"),
         Fit::Untested => "an untested release with the supported one's code".to_string(),
         Fit::Different(why) => format!("different version: {why}"),
     };
@@ -128,34 +161,38 @@ pub(crate) fn check_image(game: &Game, image: &std::path::Path) -> Result<String
     image_fit(game, image).map(|(root, _)| root)
 }
 
-/// `check_image`, also telling whether the disc holds a release nobody tried.
-fn image_fit(game: &Game, image: &std::path::Path) -> Result<(String, bool), String> {
+/// `check_image`, also telling what the disc holds.
+fn image_fit(game: &Game, image: &std::path::Path) -> Result<(String, Found), String> {
     let mut disc = host::disc::Disc::open(image).map_err(|_| "Not a disc image this can read".to_string())?;
     let files = disc.files();
     // The count tells a disc of something else from an image that couldn't be
     // read: that one has no files at all.
     let root = image_root(game, &files).ok_or_else(|| format!("Not this game's disc ({} files)", files.len()))?;
-    let mut untested = false;
-    for module in game.modules {
+    let mut found = Found::default();
+    for (index, module) in game.modules.iter().enumerate() {
         let place = format!("{root}{}", module.file);
         let entry = files.iter().find(|entry| entry.path.eq_ignore_ascii_case(&place)).ok_or_else(|| format!("Not on the disc: {}", module.file))?;
         let data = disc.read(entry).map_err(|_| "The disc image is damaged".to_string())?;
         match checked_file(module, &format!("{} : {place}", image.display()), &data) {
-            Fit::Supported => {}
-            Fit::Untested => untested = true,
             Fit::Different(_) => return Err("This disc is a different version".to_string()),
+            fit => found.add(index, fit),
         }
     }
-    Ok((root, untested))
+    Ok((root, found))
+}
+
+/// What a folder or disc image holds, if it passes its check.
+fn found_in(game: &Game, place: &str) -> Option<Found> {
+    let path = std::path::Path::new(place);
+    match host::disc::is_image(path) {
+        true => image_fit(game, path).ok().map(|(_, found)| found),
+        false => folder_fit(game, place).ok(),
+    }
 }
 
 /// Whether a folder or disc image passes its check with a release nobody tried.
 pub(crate) fn untested_in(game: &Game, place: &str) -> bool {
-    let path = std::path::Path::new(place);
-    match host::disc::is_image(path) {
-        true => image_fit(game, path).is_ok_and(|(_, untested)| untested),
-        false => folder_fit(game, place) == Ok(true),
-    }
+    found_in(game, place).is_some_and(|found| found.untested)
 }
 
 /// The game folder's name that every port knows: where earlier builds unpacked and
@@ -291,26 +328,25 @@ pub(crate) fn check_files(game: &Game, folder: &str) -> Result<(), String> {
     folder_fit(game, folder).map(|_| ())
 }
 
-/// `check_files`, telling whether the folder holds a release nobody tried.
-fn folder_fit(game: &Game, folder: &str) -> Result<bool, String> {
+/// `check_files`, telling what the folder holds.
+fn folder_fit(game: &Game, folder: &str) -> Result<Found, String> {
     let mut missing = Vec::new();
     let mut different = Vec::new();
-    let mut untested = false;
-    for module in game.modules {
+    let mut found = Found::default();
+    for (index, module) in game.modules.iter().enumerate() {
         match find_file(folder, module.file) {
             None => missing.push(module.file),
             Some(path) => {
                 let file = std::fs::read(&path).unwrap_or_default();
                 match checked_file(module, &path.display().to_string(), &file) {
-                    Fit::Supported => {}
-                    Fit::Untested => untested = true,
                     Fit::Different(_) => different.push(module.file),
+                    fit => found.add(index, fit),
                 }
             }
         }
     }
     if missing.is_empty() && different.is_empty() {
-        return Ok(untested);
+        return Ok(found);
     }
     let absolute = std::fs::canonicalize(folder).map_or(folder.to_string(), |path| path.display().to_string());
     let mut text = format!("{} can't start, because of the files in this folder:\n{absolute}\n", game.title);
@@ -415,6 +451,9 @@ fn load_images(modules: &[Module], folder: &str) -> Vec<(String, pe::Image)> {
             let file = std::fs::read(path).expect("a game file can't be read");
             let mut image = pe::Image::parse(&file).expect("a game file isn't a 32-bit Windows program");
             image.rebase(module.base);
+            if let Some(patched) = patched::find(module.file, &sha256(&file)) {
+                patched.restore(&mut image);
+            }
             // Other modules import it by its name alone, whatever folder it's in.
             (module.file.rsplit('/').next().unwrap_or(module.file).to_lowercase(), image)
         })
@@ -658,7 +697,7 @@ pub(crate) fn settings_from_arguments(game: &Game, arguments: &[String]) -> Sett
         vsync: has("--vsync=on"),
         processor: has("--drawing=processor"),
         anisotropy: arguments.iter().find_map(|argument| argument.strip_prefix("--anisotropy=")?.parse().ok()).map_or(DEFAULT_ANISOTROPY, anisotropy_step),
-        msaa: arguments.iter().find_map(|argument| argument.strip_prefix("--msaa=")?.parse().ok()).map(|wanted: u32| host::gl::msaa_step(wanted as i32) as u32),
+        msaa: recomp_msaa::from_arguments(arguments).map(|level| level as u32),
         bump_mapping: if has("--bump-mapping=on") { Some(true) } else if has("--bump-mapping=off") { Some(false) } else { None },
         xdg: host::launcher::xdg_on(),
         skip_launcher: false,

@@ -141,6 +141,7 @@ pub fn find(name: &str) -> Option<GuestFn> {
             if name.ends_with("settings101") {
                 super::audio::settings_read(cpu, data, bytes.len() as u32);
                 super::d3d::settings_read(cpu, data, bytes.len() as u32);
+                super::developer::settings_read(cpu, data, bytes.len() as u32);
             }
             0
         }

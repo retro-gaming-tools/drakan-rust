@@ -10,6 +10,11 @@
 - **A launcher** in the look of the game, which finds and checks your game files.
 - **VSync on or off**, in the launcher's Graphics tab or with F7 while you play.
 - **Anti-aliasing** (2x, 4x or 8x; **F6** steps through it while you play) and **bump mapping**, on the launcher's Graphics tab.
+- **Crashes of the original fixed**: with bump mapping on, the ice on a frozen Arokh shows and the game no longer crashes when he shatters; leaving the difficulty screen, and something aiming at Rynn when she's gone, no longer crash it either. UCyborg's unofficial AiO patch fixed these first and showed where to look, with thanks; the port's fixes are written from scratch.
+- **Saves of the AiO patch** can be copied into the game's `Saves` folder from the launcher's *Main* tab.
+- **Fog distance up to 200%**: the *Max Fog Distance* bar in the game's Options > Graphics page reaches 200% instead of 100%, as in the AiO and Community Patches (the original's "foghack" cheat). Up to 100% nothing changes. Above it the level's own fog limit is ignored; the stock levels' visibility data stops at 100%, so geometry may pop into view at the far edge there, and the AiO patch notes that frames cost more in busy scenes (the Community Patch's levels have data for 200%). The bar shows "199%" at its end. Not compared with the Community Patch.
+- **Player-made levels**: a row on the launcher's *Main* tab turns on the game's own developer mode, so that New Game lists every level under the game folder by its title (the Community Patch's added levels, Mountain World Sandbox) and starts the one you pick.
+- **Lens flares fixed**: the game's check of what hides a flare read an empty depth buffer, so every flare counted as hidden. It reads the real depth now (with *Lens Flares* on in the game's graphics options). Not compared with the original.
 
 ## The launcher
 
@@ -25,6 +30,8 @@ The settings are on tabs along the top: **Main**, **Graphics**, **Sound**, **Hot
 - **Choose folder...**: pick a folder in a dialog. You can also drop a folder or disc image onto the window.
 - **Choose a disc image or game file**: pick any file of the game, a disc image, or the CD itself.
 - **Add patch 445**: shown only for an unpatched retail disc or folder. Pick `drak445english.zip`, `drak445german.zip`, `drak445french.zip` or `drak445italian.zip` (or the `data1.cab` inside it), or drop it on the window; the port installs the game with the patch from your disc and that file. The port never downloads anything.
+- **Copy saves from the AiO patch**: shown only when the game can start and saves made with UCyborg's AiO patch are in `Documents\My Games\Drakan\Saves` (on Linux also in a Wine prefix's Documents, or in a Steam Proton prefix's, if Steam is in `~/.steam/steam`, `~/.local/share/Steam` or its Flatpak folder; a Steam library on another disk isn't searched) that the game's own `Saves` folder doesn't have yet. It copies them there, never replaces a save of the same name, and leaves the AiO folder as it was. The row goes once none are left to copy. The search runs while the launcher is open, so on a machine with many Steam prefixes the row can appear a moment after the launcher does.
+- **Player-made levels (developer mode)**: *Off* (the default) or *On*. On turns on the game's developer mode: New Game opens a list of every level (`.lvl` file) under the game folder, headed "LoadGame", and a double-click starts one. It mixes in the main game's levels and the multiplayer maps, which aren't made to be played alone (the one tried, "Alwarren of Death (air)", went back to the menu). There is no difficulty screen then (the original shows it when you hold Ctrl while clicking New Game; not tried here), and the main menu has no landscape behind it. Rynn starts the main game's Alwarren with empty hands and an empty inventory, so she can't attack there. The game's developer commands, which only work in this mode, do nothing unless you bind a key to them.
 - **Violence**: *Blood and gibs* (the default), *Blood, no gibs*, *No blood*, or *Game setting* (whatever the game's own options say).
 
 **Graphics**
@@ -34,7 +41,7 @@ The settings are on tabs along the top: **Main**, **Graphics**, **Sound**, **Hot
 - **Display**: *Window* or *Fullscreen*. The resolution is picked in the game's own Options > Graphics page.
 - **VSync**: *Off* by default; *On* shows each picture at the screen's refresh, so none is torn. The same as F7 in the game.
 - **Anti-aliasing**: *Off* (the default), *2x*, *4x* or *8x*: smooths the jagged edges of Rynn, buildings, fences and the landscape (not the leaves of trees, which the textures draw with blocky edges and the game blends), at the cost of speed and video memory (most at 8x and high resolutions). Your graphics card may offer fewer samples than you ask for; the log (`drakan-rust.log`) says how many it gave. **F6** in the game steps through the levels (off, 2x, 4x, 8x) with a short note saying which, and keeps the choice for the next start. `--msaa=2`, `--msaa=4` or `--msaa=8` on the command line sets it for one start.
-- **Bump mapping**: *Off* (the default) or *On*, the same checkbox as in the original's settings window. On, Arokh's scales and the water get the relief and sheen the original had on a card with environment-mapped bump mapping. `--bump-mapping=on` or `--bump-mapping=off` on the command line sets it for one start.
+- **Bump mapping**: *On* (the default) or *Off*, the same checkbox as in the original's settings window (off there by default). On, Arokh's scales and the water get the relief and sheen the original had on a card with environment-mapped bump mapping. `--bump-mapping=on` or `--bump-mapping=off` on the command line sets it for one start.
 - **Adjusted widescreen (no cut-off)**: on a wide screen you see more at the sides (Hor+), with the camera as far away as at 4:3. *Off* is the original, which cuts the top and bottom instead.
 - **Scaled HUD**: the HUD grows with the resolution, to the size F8 picks in the game.
 - **Scaled menus**: the menus grow with the resolution instead of staying small in the middle.
@@ -80,6 +87,10 @@ The port needs *Drakan: Order of the Flame* with the official patch 445, English
 | French, patch 445 | `Drakan.exe` | The French retail CD with patch 445 installed, or installed by the launcher |
 | Italian, patch 445 | `Drakan.exe` | The Italian retail CD with patch 445 installed, or installed by the launcher |
 | Spanish, patch 445 | `Drakan.exe` | An installed game already patched with the Spanish patch 445; the launcher can't install it from a disc yet |
+| AiO patch 2.174 | `Drakan.exe` | A game folder with UCyborg's unofficial AiO patch, such as the Collection Chamber's repack (unpack it first) |
+| Community Patch 155.07 | `Drakan.exe` | A game folder with the unofficial Community Patch |
+
+With the AiO patch or the Community Patch, the port uses the folder as it is and never changes the patch's program files. It runs its own translation of patch 445 with the patch's data, so fixes and extras that the patch makes in the program itself aren't active, apart from the crash fixes listed under [Enhancements](#enhancements), which the port has for every version.
 
 Their SHA-256 values:
 
@@ -93,7 +104,7 @@ Their SHA-256 values:
 
 To see your files' values, open a terminal in the game's folder and run `sha256sum Drakan.exe` (Linux), `Get-FileHash Drakan.exe` (Windows PowerShell) or `certutil -hashfile Drakan.exe SHA256` (Windows Command Prompt).
 
-Other pressings (US, budget releases, Japanese and other languages), versions before patch 445 and unofficial all-in-one patches aren't supported. A copy whose program files hold the same code as these and differ only elsewhere (such as their texts or build date) starts too, with a warning in the launcher that it may not work: please report how it goes. Copies with other code are refused, and the launcher writes their size and SHA-256 to `drakan-rust.log`: please open an issue with it, so they can be added.
+Other pressings (US, budget releases, Japanese and other languages), versions before patch 445 and other versions of the unofficial patches aren't supported. A copy whose program files hold the same code as these and differ only elsewhere (such as their texts or build date) starts too, with a warning in the launcher that it may not work: please report how it goes. Copies with other code are refused, and the launcher writes their size and SHA-256 to `drakan-rust.log`: please open an issue with it, so they can be added.
 
 ## Starting
 
@@ -101,7 +112,7 @@ In the launcher, pick your installed game's folder, any file in it, a disc image
 
 - A game already patched to 445 runs where it is. If its folder is read-only (such as a mounted disc), it's copied once into a `drakan-rust-game` folder beside the program (under `~/.local/share` with *Files kept* on *Home (XDG)*).
 - An unpatched English, German, French or Italian retail CD, its image or an unpatched installed folder needs the patch: get `drak445english.zip`, `drak445german.zip`, `drak445french.zip` or `drak445italian.zip` (for example from https://www.patches-scrolls.de/patch/1336/7/23502) and add it with the *Add patch 445* row. The port installs the game into `drakan-rust-game` beside the program, or under `~/.local/share` with *Files kept* on *Home (XDG)* (`drakan-rust-game-english` / `-german` / `-french` / `-italian` if that name is taken), about 320 MB, and only reads the disc and the patch file. An install made before keeps being used from either place, with its saves. Keep the disc image where it is.
-- Saves are in the game folder's `Saves` folder, as with the original, so saves made with the original load too.
+- Saves are in the game folder's `Saves` folder, as with the original, so saves made with the original load too. The AiO patch keeps its saves in `Documents\My Games\Drakan\Saves` instead; the launcher's *Copy saves from the AiO patch* row copies them over.
 
 ## What works
 

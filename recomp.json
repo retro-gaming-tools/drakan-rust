@@ -2,9 +2,14 @@
   "name": "drakan",
   "title": "Drakan: Order of the Flame",
   "needs": "Drakan: Order of the Flame with the official patch 445 (English, German, French or Italian; Spanish already patched)",
-  "recompVersion": "0.60-beta",
+  "recompVersion": "0.70-beta",
   "recompRepo": "retro-gaming-tools/drakan-rust",
   "recompCommand": "Drakan.exe",
+  "recompPatches": [
+    "Dragon.rfl 1113fc0d 6a018b461c8b4e188b1e50516a006a00518bcc6a00e8f9e8eeff8bceff5324 85f674156a01ff761cff76186a006a006a008bce8b06ff5024909090909090",
+    "Dragon.rfl 1113fcdc 6a018b461c8b4e188b2e50516a006a00518bcc6a00e82ae8eeff8bceff5524 85f674156a01ff761cff76186a006a006a008bce8b06ff5024909090909090",
+    "Dragon.rfl 110a3d01 3bc67d028bf08b8d640600008d430a3bc1894424107c04894c2410 4e3bc67d028bf08b8d64060000498d430a3bc17c028bc189442410"
+  ],
   "recompRegistry": [
     "SOFTWARE\\Surreal\\Riot Engine\\Settings101=hex:01010000000000000000000000000000000000000000000000000000000000001a00000080020000e0010000100000000000000001000000000000000100000000000000000000000000000000000000070000000000000000000000"
   ],

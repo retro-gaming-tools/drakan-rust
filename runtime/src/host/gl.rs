@@ -40,8 +40,6 @@ pub const DRAW_FRAMEBUFFER: u32 = 0x8ca9;
 pub const COLOR_ATTACHMENT0: u32 = 0x8ce0;
 pub const DEPTH_ATTACHMENT: u32 = 0x8d00;
 pub const FRAMEBUFFER_COMPLETE: u32 = 0x8cd5;
-pub const RENDERBUFFER: u32 = 0x8d41;
-pub const MAX_SAMPLES: u32 = 0x8d57;
 pub const COLOR_BUFFER_BIT: u32 = 0x4000;
 pub const DEPTH_BUFFER_BIT: u32 = 0x100;
 pub const BLEND: u32 = 0x0be2;
@@ -142,12 +140,6 @@ functions! {
     framebuffer_texture "glFramebufferTexture2D" (u32, u32, u32, u32, i32);
     check_framebuffer "glCheckFramebufferStatus" (u32) -> u32;
     blit_framebuffer "glBlitFramebuffer" (i32, i32, i32, i32, i32, i32, i32, i32, u32, u32);
-    gen_renderbuffers "glGenRenderbuffers" (i32, *mut u32);
-    delete_renderbuffers "glDeleteRenderbuffers" (i32, *const u32);
-    delete_framebuffers "glDeleteFramebuffers" (i32, *const u32);
-    bind_renderbuffer "glBindRenderbuffer" (u32, u32);
-    renderbuffer_storage_multisample "glRenderbufferStorageMultisample" (u32, i32, u32, i32, i32);
-    framebuffer_renderbuffer "glFramebufferRenderbuffer" (u32, u32, u32, u32);
     create_shader "glCreateShader" (u32) -> u32;
     shader_source "glShaderSource" (u32, i32, *const *const c_char, *const i32);
     compile_shader "glCompileShader" (u32);
@@ -186,32 +178,6 @@ functions! {
     get_error "glGetError" () -> u32;
     get_float "glGetFloatv" (u32, *mut f32);
     get_integer "glGetIntegerv" (u32, *mut i32);
-}
-
-/// The anti-aliasing the player asked for: `--msaa=N` (`RECOMP_MSAA`) when given, else the
-/// launcher's row (`fallback`). Samples per pixel, 1 (off, the default), 2, 4 or 8. The graphics
-/// card may offer fewer.
-pub fn chosen_msaa(fallback: i32) -> i32 {
-    msaa_step(std::env::var("RECOMP_MSAA").ok().and_then(|value| value.trim().parse::<i32>().ok()).unwrap_or(fallback))
-}
-
-/// The nearest sample count at or below `wanted`: 1 (off), 2, 4 or 8.
-pub fn msaa_step(wanted: i32) -> i32 {
-    [8, 4, 2].into_iter().find(|&step| wanted >= step).unwrap_or(1)
-}
-
-/// The sample count in use: the chosen one, capped at what the driver offers.
-static SAMPLES: std::sync::OnceLock<i32> = std::sync::OnceLock::new();
-
-/// The most samples per pixel the driver offers, asked once.
-static MOST_SAMPLES: std::sync::OnceLock<i32> = std::sync::OnceLock::new();
-
-/// The sample count after `current` for the hotkey: 1 (off), 2, 4, 8, then off again, leaving
-/// out what the driver (`most`) doesn't offer.
-pub fn next_msaa(current: i32, most: i32) -> i32 {
-    let steps: Vec<i32> = [1, 2, 4, 8].into_iter().filter(|&step| step == 1 || step <= most).collect();
-    let at = steps.iter().position(|&step| step == current).unwrap_or(0);
-    steps[(at + 1) % steps.len()]
 }
 
 /// The anisotropic filtering (`RECOMP_ANISOTROPY`, from `--anisotropy=N`): 1 is off, and the
@@ -296,31 +262,6 @@ impl Gl {
         if level > 1.0 {
             unsafe { (self.tex_parameter_float)(TEXTURE_2D, TEXTURE_MAX_ANISOTROPY, if mipmapped_linear { level } else { 1.0 }) };
         }
-    }
-
-    /// The most samples per pixel the driver offers (at least 1).
-    pub fn max_samples(&self) -> i32 {
-        *MOST_SAMPLES.get_or_init(|| {
-            let mut most = 0;
-            unsafe { (self.get_integer)(MAX_SAMPLES, &mut most) };
-            while unsafe { (self.get_error)() } != 0 {}
-            most.max(1)
-        })
-    }
-
-    /// Samples per pixel for the targets the game draws to: 1 draws them plainly. Logged once,
-    /// with what the driver offers.
-    pub fn msaa_samples(&self, row: i32) -> i32 {
-        *SAMPLES.get_or_init(|| {
-            let wanted = chosen_msaa(row);
-            if wanted <= 1 {
-                return 1;
-            }
-            let most = self.max_samples();
-            let samples = msaa_step(wanted.min(most));
-            eprintln!("anti-aliasing {samples}x (asked for {wanted}x, driver {:?} offers {most}x)", self.string(RENDERER));
-            samples
-        })
     }
 
     pub fn uniform(&self, program: u32, name: &CStr) -> i32 {
@@ -431,25 +372,5 @@ mod tests {
         assert_eq!(letterbox((1920, 1080), (640, 480)), (240, 0, 1440, 1080));
         assert_eq!(letterbox((600, 1000), (640, 480)), (0, 275, 600, 450));
         assert_eq!(letterbox((0, 0), (640, 480)).2, 1);
-    }
-
-    #[test]
-    fn msaa_steps_round_down_to_what_cards_offer() {
-        assert_eq!([0, 1, 2, 3, 4, 5, 7, 8, 16, 100].map(msaa_step), [1, 1, 2, 2, 4, 4, 4, 8, 8, 8]);
-        assert_eq!(msaa_step(-4), 1);
-        // A card that offers 4 at most turns a request for 8 into 4, one with none into off.
-        assert_eq!([16, 4, 1].map(|most| msaa_step(8.min(most))), [8, 4, 1]);
-    }
-
-    /// The hotkey goes off, 2x, 4x, 8x and round, skipping what the card doesn't offer.
-    #[test]
-    fn the_msaa_hotkey_steps_through_what_the_card_offers() {
-        assert_eq!([1, 2, 4, 8].map(|current| next_msaa(current, 8)), [2, 4, 8, 1]);
-        assert_eq!([1, 2, 4].map(|current| next_msaa(current, 4)), [2, 4, 1]);
-        assert_eq!([1, 2].map(|current| next_msaa(current, 2)), [2, 1]);
-        // None offered: it stays off.
-        assert_eq!(next_msaa(1, 1), 1);
-        // A level the card doesn't have (from a command line) starts again from off.
-        assert_eq!(next_msaa(8, 4), 2);
     }
 }
