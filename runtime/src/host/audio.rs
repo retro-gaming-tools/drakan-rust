@@ -14,6 +14,11 @@ use std::time::{Duration, Instant};
 const DS_OK: u32 = 0;
 const MIX_RATE: f64 = 44_100.0;
 const MAX_MIX_SECONDS: f64 = 0.25;
+/// How far the mix may be behind when a sound starts, stops or moves, before it
+/// is brought up to now first (`catch_up`). Not less: an ended 3D sound is kept
+/// for a few rounds (`spatial::TAIL_BLOCKS`), so rounds of a few frames for each
+/// of several sounds started together would cut its last part off.
+const BEHIND: Duration = Duration::from_millis(10);
 /// Frames of silence put ahead of the sound when the device has run dry (46 ms),
 /// so that late and uneven rounds don't leave it waiting.
 const CUSHION: usize = 2048;
@@ -198,6 +203,9 @@ impl Default for Audio {
 }
 
 macro_rules! method {
+    ($offset:expr, $arguments:expr, |_cpu| $body:block) => {
+        ($offset, $arguments, (|cpu: &mut Cpu| { let result: u32 = $body; cpu.finish(crate::host::asked::constant(result), $arguments); }) as GuestFn)
+    };
     ($offset:expr, $arguments:expr, |$cpu:ident| $body:block) => {
         ($offset, $arguments, (|$cpu: &mut Cpu| { let result: u32 = $body; $cpu.finish(result, $arguments); }) as GuestFn)
     };
@@ -611,7 +619,7 @@ fn build_tables(cpu: &mut Cpu) {
         method!(0x38, 2, |_cpu| { DS_OK }),
         method!(0x10, 3, |cpu| {
             let (this, play, write) = (cpu.arg(0), cpu.arg(1), cpu.arg(2));
-            let at = buffer_mut(cpu, this).position as u32;
+            let at = reported_position(buffer_mut(cpu, this));
             if play != 0 { cpu.w32(play, at); }
             if write != 0 { cpu.w32(write, at); }
             DS_OK
@@ -629,26 +637,18 @@ fn build_tables(cpu: &mut Cpu) {
         method!(0x2c, 8, |cpu| { lock(cpu) }),
         method!(0x30, 4, |cpu| {
             let (this, flags) = (cpu.arg(0), cpu.arg(3));
-            let buffer = buffer_mut(cpu, this);
-            if !buffer.playing {
-                buffer.serial += 1;
-                buffer.ended = false;
-            }
-            buffer.playing = true;
-            buffer.looping = flags & PLAY_LOOPING != 0;
+            play(cpu, this, flags);
             DS_OK
         }),
         method!(0x34, 2, |cpu| {
             let (this, at) = (cpu.arg(0), cpu.arg(1));
-            let buffer = buffer_mut(cpu, this);
-            buffer.position = at as f64;
-            buffer.serial += 1;
+            move_to(cpu, this, at);
             DS_OK
         }),
         method!(0x3c, 2, |cpu| { let (this, value) = (cpu.arg(0), cpu.arg(1) as i32); set_volume(cpu, this, value); DS_OK }),
         method!(0x40, 2, |cpu| { let (this, value) = (cpu.arg(0), cpu.arg(1) as i32); buffer_mut(cpu, this).pan = value as f64; DS_OK }),
         method!(0x44, 2, |cpu| { let (this, value) = (cpu.arg(0), cpu.arg(1)); set_frequency(buffer_mut(cpu, this), value); DS_OK }),
-        method!(0x48, 1, |cpu| { let this = cpu.arg(0); buffer_mut(cpu, this).playing = false; DS_OK }),
+        method!(0x48, 1, |cpu| { let this = cpu.arg(0); stop(cpu, this); DS_OK }),
         method!(0x4c, 5, |_cpu| { DS_OK }),
         method!(0x50, 1, |_cpu| { DS_OK }),
     ]);
@@ -657,6 +657,59 @@ fn build_tables(cpu: &mut Cpu) {
     spatial::build(cpu);
     let channels = spatial::stream_channels(cpu);
     open_stream(&mut cpu.host.audio, channels);
+}
+
+/// Whether the mix, made up to `last`, is so far behind that a sound's start
+/// would fall into the time still to be made.
+fn behind(last: Instant, now: Instant) -> bool {
+    now.duration_since(last) >= BEHIND
+}
+
+/// Brings the mix up to now before a sound starts, stops or moves. The game can
+/// be busy for a second right before (loading), and `pump` then makes up to a
+/// quarter second of sound for that time. Left for after `Play`, it was made
+/// with the sound that had only just started, which lost its beginning.
+fn catch_up(cpu: &mut Cpu) {
+    if behind(cpu.host.audio.last_mix, Instant::now()) {
+        pump(cpu);
+    }
+}
+
+/// The buffer's `Play`.
+fn play(cpu: &mut Cpu, this: u32, flags: u32) {
+    catch_up(cpu);
+    let buffer = buffer_mut(cpu, this);
+    if !buffer.playing {
+        buffer.serial += 1;
+        buffer.ended = false;
+    }
+    buffer.playing = true;
+    buffer.looping = flags & PLAY_LOOPING != 0;
+}
+
+/// The buffer's `Stop`: what it played until now is heard, and its position is
+/// where it stopped.
+fn stop(cpu: &mut Cpu, this: u32) {
+    catch_up(cpu);
+    buffer_mut(cpu, this).playing = false;
+}
+
+/// The buffer's `SetCurrentPosition`, in bytes.
+fn move_to(cpu: &mut Cpu, this: u32, at: u32) {
+    catch_up(cpu);
+    let buffer = buffer_mut(cpu, this);
+    buffer.position = at as f64;
+    buffer.serial += 1;
+}
+
+/// The play position the game is told: a whole frame inside the buffer, as
+/// DirectSound gives it. The mixer stops between two frames when the rates
+/// differ. Drakan only reads how far a sound has played from it (`Drakan.exe`
+/// 0x430620); Discworld Noir wrote its speech there, which became noise.
+fn reported_position(buffer: &Buffer) -> u32 {
+    let frame_size = (buffer.channels * buffer.bits / 8).max(1);
+    let at = buffer.position as u32 / frame_size * frame_size;
+    if at < buffer.size { at } else { 0 }
 }
 
 /// `SetFrequency`: 0 is `DSBFREQUENCY_ORIGINAL`, back to the rate the buffer
@@ -1181,6 +1234,69 @@ mod tests {
         let start = Instant::now();
         let now = start + Duration::from_secs(3);
         assert_eq!(frames_due(start, now), ((MAX_MIX_SECONDS * MIX_RATE) as usize, now));
+    }
+
+    /// A second of 22,050 Hz stereo (88,200 bytes), and how long the last round is ago.
+    fn a_second_of_sound(cpu: &mut crate::cpu::Cpu, playing: bool, stall: Duration) -> u32 {
+        let (buffer, data) = (cpu.allocate(8), cpu.allocate(88_200));
+        let made = Buffer { data, size: 88_200, channels: 2, bits: 16, frequency: 22_050.0, native_rate: 22_050.0, playing, looping: true, references: 1, ..Buffer::default() };
+        cpu.host.audio.buffers.insert(buffer, made);
+        cpu.host.audio.last_mix = Instant::now().checked_sub(stall).unwrap();
+        buffer
+    }
+
+    #[test]
+    fn a_sound_played_after_a_stall_keeps_its_beginning() {
+        let mut cpu = crate::cpu::test_cpu();
+        let buffer = a_second_of_sound(&mut cpu, false, Duration::from_secs(1));
+        super::play(&mut cpu, buffer, super::PLAY_LOOPING);
+        super::pump(&mut cpu);
+        let position = cpu.host.audio.buffers[&buffer].position;
+        // Made with the stall's quarter second, it was 22,050 bytes on at once.
+        assert!(position < 4_410.0, "the sound ran {position} bytes ahead at once");
+    }
+
+    #[test]
+    fn a_sound_stopped_after_a_stall_has_played_up_to_the_stop() {
+        let mut cpu = crate::cpu::test_cpu();
+        let buffer = a_second_of_sound(&mut cpu, true, Duration::from_millis(100));
+        super::stop(&mut cpu, buffer);
+        let sound = cpu.host.audio.buffers[&buffer];
+        assert!(!sound.playing);
+        // The hundred milliseconds before the stop are 8,820 bytes.
+        assert!(sound.position > 8_000.0 && sound.position < 14_000.0, "{}", sound.position);
+    }
+
+    #[test]
+    fn a_sound_moved_after_a_stall_goes_on_from_its_new_place() {
+        let mut cpu = crate::cpu::test_cpu();
+        let buffer = a_second_of_sound(&mut cpu, true, Duration::from_secs(1));
+        super::move_to(&mut cpu, buffer, 44_100);
+        super::pump(&mut cpu);
+        let position = cpu.host.audio.buffers[&buffer].position;
+        assert!((44_100.0..48_510.0).contains(&position), "{position}");
+    }
+
+    #[test]
+    fn a_sound_started_right_after_a_round_makes_no_tiny_round() {
+        let last = Instant::now();
+        assert!(!super::behind(last, last));
+        assert!(!super::behind(last, last + Duration::from_millis(9)));
+        assert!(super::behind(last, last + Duration::from_millis(10)));
+        assert!(super::behind(last, last + Duration::from_secs(1)));
+    }
+
+    #[test]
+    fn the_play_position_is_a_whole_frame_inside_the_buffer() {
+        let at = |position, channels, bits| super::reported_position(&Buffer { size: 66_150, channels, bits, position, ..Buffer::default() });
+        // 22,050 Hz sound mixed at 44,100 Hz stops half a frame on, every other round.
+        assert_eq!(at(18_327.0, 1, 16), 18_326);
+        assert_eq!(at(18_326.0, 1, 16), 18_326);
+        assert_eq!(at(52_630.0, 2, 16), 52_628);
+        assert_eq!(at(101.5, 1, 8), 101);
+        // The end is the start again.
+        assert_eq!(at(66_150.0, 1, 16), 0);
+        assert_eq!(super::reported_position(&Buffer::default()), 0);
     }
 
     #[test]

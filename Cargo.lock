@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "drakan-rust"
-version = "0.70.0-beta"
+version = "0.80.0-beta"
 dependencies = [
  "recomp-runtime",
 ]

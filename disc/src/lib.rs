@@ -10,7 +10,8 @@
 //!
 //! Plain ISO 9660 images have 2048 bytes a sector. Raw ones, such as the
 //! `.bin` of a `.bin` and `.cue` pair or a CloneCD `.img`, have 2352 with the
-//! data inside. Only the data track is read: audio tracks aren't files. Every
+//! data inside, and an Alcohol 120% `.mdf` usually 2448 (the 2352 and 96 bytes
+//! of subchannel data). Only the data track is read: audio tracks aren't files. Every
 //! read covers whole sectors, as a Windows drive demands.
 //!
 //! Game-specific steps, such as Z unpacking its `Z.PAC`, go in through the
@@ -192,7 +193,8 @@ impl Disc {
         // The descriptor starts with a type byte and "CD001", wherever the
         // sector's data begins. Whole sectors are read: a Windows drive
         // (`\\.\D:`) refuses reads that don't start and end on one.
-        for (sector, skip) in [(2048, 0), (2352, 16), (2352, 24), (2336, 8)] {
+        // 2448 is a raw sector with 96 bytes of subchannel data after it (an Alcohol 120% `.mdf`).
+        for (sector, skip) in [(2048, 0), (2352, 16), (2352, 24), (2336, 8), (2448, 16), (2448, 24)] {
             let mut whole = vec![0u8; sector as usize];
             let found = file.seek(SeekFrom::Start(DESCRIPTOR_SECTOR * sector)).is_ok() && file.read_exact(&mut whole).is_ok();
             if found && &whole[skip as usize + 1..skip as usize + 6] == b"CD001" {
@@ -512,6 +514,28 @@ mod tests {
             let level = disc.read(&files[1]).unwrap();
             assert_eq!(level.len(), 3000);
             assert!(level.iter().enumerate().all(|(at, &byte)| byte == at as u8));
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// An Alcohol 120% `.mdf` keeps the 96 bytes of subchannel data after every
+    /// raw sector (2448 bytes): Mode 1 data starts at byte 16, Mode 2 Form 1
+    /// (the original Discworld Noir discs 2 and 3) at byte 24.
+    #[test]
+    fn reads_an_alcohol_image_with_subchannel_data() {
+        let dir = scratch("alcohol");
+        for (name, skip) in [("mode1.mdf", 16), ("mode2.mdf", 24)] {
+            let path = dir.join(name);
+            std::fs::write(&path, image(2448, skip)).unwrap();
+            assert!(is_image(&path), "{name}");
+            let mut disc = Disc::open(&path).unwrap_or_else(|error| panic!("{name}: {error}"));
+            let files = disc.files();
+            let names: Vec<&str> = files.iter().map(|entry| entry.path.as_str()).collect();
+            assert_eq!(names, ["GAME.EXE", "DATA/LEVEL.DAT"], "{name}");
+            assert_eq!(disc.read(&files[0]).unwrap(), b"abc", "{name}");
+            let level = disc.read(&files[1]).unwrap();
+            assert_eq!(level.len(), 3000, "{name}");
+            assert!(level.iter().enumerate().all(|(at, &byte)| byte == at as u8), "{name}");
         }
         let _ = std::fs::remove_dir_all(&dir);
     }

@@ -34,8 +34,8 @@ pub fn f_11087710(cpu: &mut Cpu) {
  }
  0x11087744 => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   { cpu.sub8((cpu.edx as u8), (cpu.ecx as u8)); }
   if !cpu.zf { pc = 0x11087760; continue; }
   pc = 0x11087754; continue;
@@ -55,8 +55,8 @@ pub fn f_11087710(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v = cpu.ebx; cpu.push(v); }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edi)); cpu.ebx = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.eax)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ebx)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.edx, v); }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ebx)); Cpu::set_low8(&mut cpu.ecx, v); }
   { cpu.sub8((cpu.ecx as u8), (cpu.edx as u8)); }
   if !cpu.zf { pc = 0x110877d5; continue; }
   pc = 0x11087782; continue;
@@ -68,7 +68,7 @@ pub fn f_11087710(cpu: &mut Cpu) {
   pc = 0x1108778a; continue;
  }
  0x1108778a => {
-  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.ebx)); cpu.ebx = (cpu.ebx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.ebx, v); }
   { let v: u32 = cpu.r32(0x52u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v = cpu.ebx; cpu.push(v); }
   cpu.push(0x1108779a); f_11003d20(cpu);
@@ -100,7 +100,7 @@ pub fn f_11087710(cpu: &mut Cpu) {
   pc = 0x110877e1; continue;
  }
  0x110877e1 => {
-  { let v: u16 = cpu.r16(0xccu32.wrapping_add(cpu.ebx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xccu32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebp as u16)); }
   if cpu.zf { pc = 0x1108782f; continue; }
   pc = 0x110877ed; continue;
@@ -115,7 +115,7 @@ pub fn f_11087710(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx.wrapping_add(cpu.r32(0x0u32.wrapping_add(cpu.eax))); cpu.ecx = v; }
   cpu.push(0x1108780b); f_110597b0(cpu);
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0xccu32.wrapping_add(cpu.ebx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xccu32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax.wrapping_mul(8)); cpu.ecx = v; }
   { let v: u32 = cpu.ecx.wrapping_sub(cpu.eax); cpu.ecx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ecx.wrapping_mul(4)); cpu.edx = v; }
@@ -128,7 +128,7 @@ pub fn f_11087710(cpu: &mut Cpu) {
  0x1108782f => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edi)); cpu.esi = v; }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.r32(0x1acu32.wrapping_add(cpu.edx)); cpu.eax = v; }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.edx = v; }
@@ -508,7 +508,7 @@ pub fn f_11087c50(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0xa8u32.wrapping_add(cpu.eax)); cpu.edx = v; }
   { cpu.sub32(cpu.edx, 0x110520e0u32); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
-  { let v: u8 = (cpu.zf) as u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.r32(0x260u32.wrapping_add(cpu.edx)); cpu.eax = v; }
   { let v: u32 = cpu.ecx; cpu.edi = v; }
   { cpu.and32(cpu.eax, cpu.eax); }
@@ -522,7 +522,7 @@ pub fn f_11087c50(cpu: &mut Cpu) {
   pc = 0x11087c8c; continue;
  }
  0x11087c8c => {
-  { let v: u8 = cpu.r8(0x1c8u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1c8u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = 0xbe99999au32; cpu.w32(0x14u32.wrapping_add(cpu.esp), v); }
   { cpu.and8((cpu.eax as u8), 0x1u8); }
   { let v: u32 = 0xbe99999au32; cpu.w32(0xcu32.wrapping_add(cpu.esp), v); }
@@ -2024,7 +2024,7 @@ pub fn f_11088580(cpu: &mut Cpu) {
   cpu.push(0x110887f1); f_11001d70(cpu);
   { let v: u32 = cpu.r32(0x40u32.wrapping_add(cpu.esp)); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x18u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.and8((cpu.eax as u8), 0x1u8); }
   if cpu.zf { pc = 0x11088809; continue; }
   pc = 0x110887ff; continue;
@@ -2516,7 +2516,7 @@ pub fn f_11088b70(cpu: &mut Cpu) {
  }
  0x11088cca => {
   { let v: u32 = cpu.r32(0x1d4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) & 0xfbu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xfbu8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x1d4u32.wrapping_add(cpu.esi), v); }
   pc = 0x11088cd8; continue;
  }
@@ -2547,7 +2547,7 @@ pub fn f_11088ce0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.edi)); cpu.ecx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.edx.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x28u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.ebx = (cpu.ebx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x28u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4))); Cpu::set_low16(&mut cpu.ebx, v); }
   pc = 0x11088d63; continue;
  }
  0x11088d02 => {
@@ -2866,7 +2866,7 @@ pub fn f_11088fe0(cpu: &mut Cpu) {
   pc = 0x11088ff6; continue;
  }
  0x11088ff6 => {
-  { let v: u16 = cpu.r16(0x3f0u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x3f0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x1108902e; continue; }
   pc = 0x11089002; continue;
@@ -3089,8 +3089,8 @@ pub fn f_11089250(cpu: &mut Cpu) {
  0x11089267 => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.eax)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); cpu.ebx = (cpu.ebx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.ebx, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.ebx as u8)); }
   if !cpu.zf { pc = 0x1108928a; continue; }
   pc = 0x1108927a; continue;
@@ -3154,7 +3154,7 @@ pub fn f_11089250(cpu: &mut Cpu) {
  }
  0x11089319 => {
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) | 0x4u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x4u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x10u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x34u32.wrapping_add(cpu.esp)); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x1cu32.wrapping_add(cpu.esp), v); }
@@ -3524,7 +3524,7 @@ pub fn f_11089590(cpu: &mut Cpu) {
  }
  0x1108961c => {
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) | 0x4u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x4u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x14u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x38u32.wrapping_add(cpu.esp)); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x20u32.wrapping_add(cpu.esp), v); }
@@ -3636,8 +3636,8 @@ pub fn f_11089590(cpu: &mut Cpu) {
  }
  0x11089723 => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.edx)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.edx as u8)); }
   if cpu.zf { pc = 0x1108976e; continue; }
   pc = 0x11089733; continue;
@@ -3741,7 +3741,7 @@ pub fn f_11089780(cpu: &mut Cpu) {
  0x110897fb => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.eax)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.sub8((cpu.eax as u8), cpu.r8(0x1cu32.wrapping_add(cpu.edx))); }
   if !cpu.zf { pc = 0x11089857; continue; }
   pc = 0x1108980c; continue;
@@ -3967,7 +3967,7 @@ pub fn f_110899c0(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v = cpu.esi; cpu.push(v); }
   { let v: u32 = cpu.esi ^ cpu.esi; cpu.esi = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); cpu.esi = (cpu.esi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.esi, v); }
   { let v: u32 = cpu.sub32(cpu.esi, 0x19u32); cpu.esi = v; }
   if cpu.zf { pc = 0x11089a30; continue; }
   pc = 0x110899d4; continue;
@@ -4051,7 +4051,7 @@ pub fn f_11089a70(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.esp)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
   { let v = cpu.ebx; cpu.push(v); }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.r32(0x1acu32.wrapping_add(cpu.edx)); cpu.eax = v; }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0xcu32.wrapping_add(cpu.esp), v); }
   { let v = cpu.esi; cpu.push(v); }
@@ -4091,7 +4091,7 @@ pub fn f_11089a70(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edi)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x1acu32.wrapping_add(cpu.eax)); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.edx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.r32(0x4eu32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.ecx)); cpu.esi = v; }
@@ -4138,7 +4138,7 @@ pub fn f_11089a70(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(8);  return;
  }
  0x11089b2a => {
-  { let v: u8 = cpu.inc8((cpu.eax as u8)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.inc8((cpu.eax as u8)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.and8((cpu.eax as u8), (cpu.eax as u8)); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
   if cpu.zf { pc = 0x11089b18; continue; }
@@ -4261,7 +4261,7 @@ pub fn f_11089b60(cpu: &mut Cpu) {
  }
  0x11089c1b => {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
   { let v = cpu.ebp; cpu.push(v); }
   { let v: u32 = cpu.r32(0x1acu32.wrapping_add(cpu.ecx)); cpu.edx = v; }
@@ -4299,7 +4299,7 @@ pub fn f_11089b60(cpu: &mut Cpu) {
  }
  0x11089c74 => {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ebx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ebx)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0x1acu32.wrapping_add(cpu.ecx)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x4eu32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
@@ -4335,7 +4335,7 @@ pub fn f_11089b60(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { cpu.sub32(cpu.ebp, cpu.eax); }
   { let v: u32 = cpu.pop(); cpu.ebp = v; }
-  { let v: u8 = (cpu.zf) as u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.ecx; cpu.edi = v; }
   { let v: u32 = cpu.edi; cpu.eax = v; }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
@@ -4344,7 +4344,7 @@ pub fn f_11089b60(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(4);  return;
  }
  0x11089cbe => {
-  { let v: u8 = cpu.inc8((cpu.eax as u8)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.inc8((cpu.eax as u8)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.and8((cpu.eax as u8), (cpu.eax as u8)); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
   if cpu.zf { pc = 0x11089cab; continue; }
@@ -4368,7 +4368,7 @@ pub fn f_11089b60(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { cpu.sub32(cpu.ebp, cpu.eax); }
   { let v: u32 = cpu.pop(); cpu.ebp = v; }
-  { let v: u8 = (cpu.zf) as u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.ecx; cpu.edi = v; }
   { let v: u32 = cpu.edi; cpu.eax = v; }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
@@ -4410,7 +4410,7 @@ pub fn f_11089d10(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.ebx)); cpu.edi = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.ecx; cpu.esi = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax.wrapping_add(0xffffef9fu32); cpu.eax = v; }
   { cpu.sub32(cpu.eax, 0x7eu32); }
   if (!cpu.cf && !cpu.zf) { pc = 0x1108a13d; continue; }
@@ -4418,7 +4418,7 @@ pub fn f_11089d10(cpu: &mut Cpu) {
  }
  0x11089d30 => {
   { let v: u32 = cpu.xor32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x1108a184u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1108a184u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   pc = cpu.r32(0x1108a144u32.wrapping_add(cpu.ecx.wrapping_mul(4))); continue;
  }
  0x11089d3f => {
@@ -4500,7 +4500,7 @@ pub fn f_11089d10(cpu: &mut Cpu) {
  0x11089dd2 => {
   { let v: u32 = cpu.r32(0x1c4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
-  { let v: u8 = cpu.or8((cpu.eax as u8), 0x10u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.or8((cpu.eax as u8), 0x10u8); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x1c4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
   { let v: u32 = cpu.pop(); cpu.ebp = v; }
@@ -4653,7 +4653,7 @@ pub fn f_11089d10(cpu: &mut Cpu) {
  0x11089f09 => {
   { let v: u32 = cpu.r32(0x1c4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
-  { let v: u8 = cpu.and8((cpu.eax as u8), 0xefu8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.and8((cpu.eax as u8), 0xefu8); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x1c4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
   { let v: u32 = cpu.pop(); cpu.ebp = v; }
@@ -4741,13 +4741,13 @@ pub fn f_11089d10(cpu: &mut Cpu) {
   pc = 0x11089fc4; continue;
  }
  0x11089fc4 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x1108a015; continue; }
   pc = 0x11089fcd; continue;
  }
  0x11089fcd => {
-  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.edi)); cpu.ebx = (cpu.ebx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.ebx, v); }
   { cpu.and8((cpu.ebx as u8), (cpu.ebx as u8)); }
   if cpu.zf { pc = 0x11089fdf; continue; }
   pc = 0x11089fd4; continue;
@@ -4759,7 +4759,7 @@ pub fn f_11089d10(cpu: &mut Cpu) {
   pc = 0x11089ff1; continue;
  }
  0x11089fdf => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x18u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -4876,8 +4876,8 @@ pub fn f_11089d10(cpu: &mut Cpu) {
  }
  0x1108a0bf => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
   { cpu.sub8((cpu.edx as u8), (cpu.eax as u8)); }
   if cpu.zf { pc = 0x1108a13d; continue; }
   pc = 0x1108a0cf; continue;
@@ -4885,7 +4885,7 @@ pub fn f_11089d10(cpu: &mut Cpu) {
  0x1108a0cf => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
-  { let v: u8 = cpu.and8((cpu.eax as u8), 0xfeu8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.and8((cpu.eax as u8), 0xfeu8); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
   { let v: u32 = cpu.pop(); cpu.ebp = v; }
@@ -4931,15 +4931,15 @@ pub fn f_11089d10(cpu: &mut Cpu) {
  }
  0x1108a125 => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.ecx)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ecx, v); }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.ecx as u8)); }
   if cpu.zf { pc = 0x1108a13d; continue; }
   pc = 0x1108a135; continue;
  }
  0x1108a135 => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = cpu.and8((cpu.eax as u8), 0xfeu8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.and8((cpu.eax as u8), 0xfeu8); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   pc = 0x1108a13d; continue;
  }
@@ -4978,15 +4978,15 @@ pub fn f_1108a144(cpu: &mut Cpu) {
  }
  0x1108a125 => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.ecx)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ecx, v); }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.ecx as u8)); }
   if cpu.zf { pc = 0x1108a13d; continue; }
   pc = 0x1108a135; continue;
  }
  0x1108a135 => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = cpu.and8((cpu.eax as u8), 0xfeu8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.and8((cpu.eax as u8), 0xfeu8); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   pc = 0x1108a13d; continue;
  }
@@ -4999,9 +4999,9 @@ pub fn f_1108a144(cpu: &mut Cpu) {
  }
  0x1108a144 => {
   { cpu.push(0x2b); }
-  { let v = cpu.flags() & 0xff; cpu.eax = (cpu.eax & 0xffff00ff) | (v << 8); }
+  { let v = cpu.flags() as u8; Cpu::set_high8(&mut cpu.eax, v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)) | (cpu.edx as u8); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = ((cpu.eax >> 8) as u8) ^ cpu.r8(0x9f6c1108u32.wrapping_add(cpu.eax)); cpu.eax = (cpu.eax & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.eax >> 8) as u8) ^ cpu.r8(0x9f6c1108u32.wrapping_add(cpu.eax)); Cpu::set_high8(&mut cpu.eax, v); }
   { let v: u8 = cpu.or8(cpu.r8(0x0u32.wrapping_add(cpu.ecx)), (cpu.edx as u8)); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
   { let v: u8 = cpu.rcr8(cpu.r8(0x9d721108u32.wrapping_add(cpu.ebp)), (cpu.ecx & 0xff)); cpu.w8(0x9d721108u32.wrapping_add(cpu.ebp), v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)) | (cpu.edx as u8); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
@@ -5013,10 +5013,10 @@ pub fn f_1108a144(cpu: &mut Cpu) {
  0x1108a162 => {
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)) | (cpu.edx as u8); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
   cpu.unimplemented(0x1108a164, "Insb");
-  { let v: u8 = cpu.r8(0xa0de1108u32); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xa0de1108u32); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)) | (cpu.edx as u8); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
   { let v: u32 = cpu.inc32(cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x9fb11108u32); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x9fb11108u32); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)) | (cpu.edx as u8); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
   cpu.unimplemented(0x1108a174, "Out");
   { let v: u8 = cpu.or8(cpu.r8(0x0u32.wrapping_add(cpu.ecx)), (cpu.edx as u8)); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
@@ -5232,7 +5232,7 @@ pub fn f_1108a390(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.r32(0xbcu32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ebx.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ebx.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x78u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0xfffffffau32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(2))); cpu.esi = v; }
@@ -5241,7 +5241,7 @@ pub fn f_1108a390(cpu: &mut Cpu) {
   pc = 0x1108a3c9; continue;
  }
  0x1108a3c9 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), 0x9u16); }
   if cpu.zf { pc = 0x1108a421; continue; }
   pc = 0x1108a3d2; continue;
@@ -5254,10 +5254,10 @@ pub fn f_1108a390(cpu: &mut Cpu) {
  0x1108a3d8 => {
   { let v: u32 = cpu.r32(0x198u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.edx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.eax)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), 0x39u16); }
   if cpu.zf { pc = 0x1108a406; continue; }
   pc = 0x1108a3f4; continue;
@@ -5283,7 +5283,7 @@ pub fn f_1108a390(cpu: &mut Cpu) {
   let t = cpu.r32(0xcu32.wrapping_add(cpu.edx)); cpu.push(0x1108a40c); cpu.call(t);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0xa0u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
-  { let v: u8 = (cpu.eax as u8) & 0xf3u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf3u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   cpu.push(0x1108a41f); f_110d5fa0(cpu);
   pc = 0x1108a42f; continue;
@@ -5293,7 +5293,7 @@ pub fn f_1108a390(cpu: &mut Cpu) {
   { let v = cpu.esi; cpu.push(v); }
   let t = cpu.r32(0xcu32.wrapping_add(cpu.eax)); cpu.push(0x1108a427); cpu.call(t);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) & 0xf2u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf2u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   pc = 0x1108a42f; continue;
  }
@@ -5305,7 +5305,7 @@ pub fn f_1108a390(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.ebp)); cpu.edx = v; }
   { let v: u32 = 0x78u32.wrapping_add(cpu.ecx); cpu.esi = v; }
   { let v: u32 = cpu.r32(0xbcu32.wrapping_add(cpu.edx)); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebx.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebx.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x1108a4e7; continue; }
   pc = 0x1108a44e; continue;
@@ -5393,7 +5393,7 @@ pub fn f_1108a390(cpu: &mut Cpu) {
   { let v: u32 = cpu.dec32(cpu.ebx); cpu.ebx = v; }
   { let v: u32 = cpu.ecx; cpu.w32(0x8u32.wrapping_add(cpu.eax), v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.eax)); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ecx.wrapping_mul(2))); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ecx.wrapping_mul(2))); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0x2u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebx.wrapping_mul(2)), v); }
   if !cpu.sf { pc = 0x1108a3a6; continue; }
   pc = 0x1108a508; continue;
@@ -5428,7 +5428,7 @@ pub fn f_1108a510(cpu: &mut Cpu) {
  }
  0x1108a524 => {
   { let v: u32 = cpu.r32(0x220u32.wrapping_add(cpu.eax)); cpu.esi = v; }
-  { let v: u8 = cpu.r8(0x14u32.wrapping_add(cpu.esp)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x14u32.wrapping_add(cpu.esp)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.ebp = v; }
   pc = 0x1108a532; continue;
  }
@@ -5493,7 +5493,7 @@ pub fn f_1108a560(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(4);  return;
  }
  0x1108a57f => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v = cpu.ebx; cpu.push(v); }
   { let v = cpu.esi; cpu.push(v); }
   { let v = cpu.edi; cpu.push(v); }
@@ -5505,12 +5505,12 @@ pub fn f_1108a560(cpu: &mut Cpu) {
  0x1108a58f => {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.eax = v; }
   { let v: u32 = cpu.edx ^ cpu.edx; cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0x198u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.ecx)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.edx.wrapping_mul(4))); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub32(cpu.eax, 0x3au32); }
   if cpu.zf { pc = 0x1108a5f0; continue; }
   pc = 0x1108a5b1; continue;
@@ -5530,14 +5530,14 @@ pub fn f_1108a560(cpu: &mut Cpu) {
  }
  0x1108a5cf => {
   { let v: u32 = cpu.edi ^ cpu.edi; cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.eax)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.edi, v); }
   pc = 0x1108a865; continue;
  }
  0x1108a5da => {
   { let v: u32 = cpu.r32(0xa0u32.wrapping_add(cpu.ebp)); cpu.ecx = v; }
   cpu.push(0x1108a5e5); f_110dcbb0(cpu);
   { let v: u32 = cpu.edi ^ cpu.edi; cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.eax)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.edi, v); }
   pc = 0x1108a865; continue;
  }
  0x1108a5f0 => {
@@ -5545,7 +5545,7 @@ pub fn f_1108a560(cpu: &mut Cpu) {
   { let v: u32 = 0x12u32.wrapping_add(cpu.eax); cpu.ecx = v; }
   cpu.push(0x1108a5fe); f_11003ad0(cpu);
   { let v: u32 = cpu.edi ^ cpu.edi; cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   pc = 0x1108a865; continue;
  }
  0x1108a609 => {
@@ -5573,13 +5573,13 @@ pub fn f_1108a560(cpu: &mut Cpu) {
   pc = 0x1108a639; continue;
  }
  0x1108a639 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x1108a69f; continue; }
   pc = 0x1108a642; continue;
  }
  0x1108a642 => {
-  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.esi)); cpu.ebx = (cpu.ebx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ebx, v); }
   { cpu.and8((cpu.ebx as u8), (cpu.ebx as u8)); }
   if cpu.zf { pc = 0x1108a674; continue; }
   pc = 0x1108a649; continue;
@@ -5597,7 +5597,7 @@ pub fn f_1108a560(cpu: &mut Cpu) {
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x2u32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x3u32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.eax as u16); cpu.w16(0x4u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   pc = 0x1108a865; continue;
  }
  0x1108a66c => {
@@ -5606,7 +5606,7 @@ pub fn f_1108a560(cpu: &mut Cpu) {
   pc = 0x1108a686; continue;
  }
  0x1108a674 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x1cu32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x1cu32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -5624,7 +5624,7 @@ pub fn f_1108a560(cpu: &mut Cpu) {
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x2u32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x3u32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.eax as u16); cpu.w16(0x4u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   pc = 0x1108a865; continue;
  }
  0x1108a69f => {
@@ -5634,7 +5634,7 @@ pub fn f_1108a560(cpu: &mut Cpu) {
  }
  0x1108a6a6 => {
   { let v: u32 = cpu.edi ^ cpu.edi; cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   pc = 0x1108a865; continue;
  }
  0x1108a6b1 => {
@@ -5645,7 +5645,7 @@ pub fn f_1108a560(cpu: &mut Cpu) {
  0x1108a6bb => {
   { let v: u32 = cpu.r32(0xa0u32.wrapping_add(cpu.ebp)); cpu.ebx = v; }
   { let v: u32 = cpu.ebx.wrapping_add(0xcu32); cpu.ebx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.and16((cpu.ecx as u16), (cpu.ecx as u16)); }
   if cpu.zf { pc = 0x1108a737; continue; }
   pc = 0x1108a6cc; continue;
@@ -5702,13 +5702,13 @@ pub fn f_1108a560(cpu: &mut Cpu) {
  0x1108a72a => {
   { let v: u32 = cpu.edi; cpu.eax = v; }
   { let v: u32 = cpu.edi ^ cpu.edi; cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   pc = 0x1108a865; continue;
  }
  0x1108a737 => {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.edi ^ cpu.edi; cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   pc = 0x1108a865; continue;
  }
  0x1108a744 => {
@@ -5719,7 +5719,7 @@ pub fn f_1108a560(cpu: &mut Cpu) {
  0x1108a74e => {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
   { let v: u32 = cpu.edi ^ cpu.edi; cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   { let v: u32 = cpu.r32(0x198u32.wrapping_add(cpu.edx)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(4))); cpu.ecx = v; }
@@ -5731,7 +5731,7 @@ pub fn f_1108a560(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0xa0u32.wrapping_add(cpu.ebp)); cpu.ebx = v; }
   { let v: u32 = cpu.ebx.wrapping_add(0xcu32); cpu.ebx = v; }
   { let v: u32 = cpu.ebx; cpu.w32(0x18u32.wrapping_add(cpu.esp), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.and16((cpu.ecx as u16), (cpu.ecx as u16)); }
   if cpu.zf { pc = 0x1108a863; continue; }
   pc = 0x1108a78a; continue;
@@ -5986,8 +5986,8 @@ pub fn f_1108a9e0(cpu: &mut Cpu) {
  }
  0x1108aa03 => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.edx)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.edx as u8)); }
   if cpu.zf { pc = 0x1108aa1b; continue; }
   pc = 0x1108aa13; continue;
@@ -6000,7 +6000,7 @@ pub fn f_1108a9e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esp)); cpu.edx = v; }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { let v: u32 = 0x1u32; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub32(cpu.ecx, 0x9u32); }
   if (cpu.sf != cpu.of) { pc = 0x1108aa69; continue; }
   pc = 0x1108aa2e; continue;
@@ -6061,7 +6061,7 @@ pub fn f_1108aa70(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x4f4u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { cpu.and32(cpu.ecx, cpu.ecx); }
-  { let v: u8 = (cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
   cpu.esp = cpu.esp.wrapping_add(8);  return;
  }
@@ -6128,7 +6128,7 @@ pub fn f_1108aae0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { let v: u32 = cpu.ebx; cpu.w32(0xcu32.wrapping_add(cpu.esp), v); }
   let t = cpu.r32(0x20u32.wrapping_add(cpu.eax)); cpu.push(0x1108aaf0); cpu.call(t);
-  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebx)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.and16((cpu.ecx as u16), (cpu.ecx as u16)); }
   if cpu.zf { pc = 0x1108abee; continue; }
   pc = 0x1108ab00; continue;
@@ -6333,7 +6333,7 @@ pub fn f_1108ac30(cpu: &mut Cpu) {
  0x1108ac8f => {
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esp)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esp)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(2)), v); }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.inc32(cpu.eax); cpu.eax = v; }
@@ -6362,7 +6362,7 @@ pub fn f_1108acb0(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(4);  return;
  }
  0x1108acc1 => {
-  { let v: u8 = (cpu.eax as u8) | 0x2u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x2u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x1c8u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.eax = v; }
   { let v: u32 = 0x0u32; cpu.w32(0x11185e74u32, v); }
@@ -6385,8 +6385,8 @@ pub fn f_1108acb0(cpu: &mut Cpu) {
  }
  0x1108acf8 => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.eax)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.edx as u8)); }
   if !cpu.zf { pc = 0x1108ad73; continue; }
   pc = 0x1108ad08; continue;
@@ -6488,7 +6488,7 @@ pub fn f_1108ada0(cpu: &mut Cpu) {
  }
  0x1108adc4 => {
   { let v = cpu.edi; cpu.push(v); }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = 0x0u32; cpu.push(v); }
   { let v = 0x0u32; cpu.push(v); }
   { let v: u32 = cpu.esi; cpu.ecx = v; }
@@ -6504,8 +6504,8 @@ pub fn f_1108ada0(cpu: &mut Cpu) {
  0x1108adf6 => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.edi = v; }
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.eax)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.edx, v); }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { cpu.sub8((cpu.ecx as u8), (cpu.edx as u8)); }
   if !cpu.zf { pc = 0x1108ae27; continue; }
   pc = 0x1108ae09; continue;
@@ -6516,7 +6516,7 @@ pub fn f_1108ada0(cpu: &mut Cpu) {
   pc = 0x1108ae0f; continue;
  }
  0x1108ae0f => {
-  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.edi)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.edi, v); }
   { let v: u32 = cpu.r32(0x52u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v = cpu.edi; cpu.push(v); }
   cpu.push(0x1108ae1f); f_11003d20(cpu);
@@ -6539,7 +6539,7 @@ pub fn f_1108ada0(cpu: &mut Cpu) {
   pc = 0x1108ae35; continue;
  }
  0x1108ae35 => {
-  { let v: u16 = cpu.r16(0xccu32.wrapping_add(cpu.edi)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xccu32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.edi, v); }
   { cpu.and16((cpu.edi as u16), (cpu.edi as u16)); }
   if cpu.zf { pc = 0x1108ae62; continue; }
   pc = 0x1108ae41; continue;
@@ -6560,7 +6560,7 @@ pub fn f_1108ada0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x1acu32.wrapping_add(cpu.edx)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.ecx)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   { cpu.sub8((cpu.ecx as u8), cpu.r8(0x1cu32.wrapping_add(cpu.edx))); }
   if !cpu.zf { pc = 0x1108af26; continue; }
   pc = 0x1108ae83; continue;
@@ -6652,8 +6652,8 @@ pub fn f_1108ada0(cpu: &mut Cpu) {
  }
  0x1108af54 => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.edx)); cpu.eax = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.eax)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.edx, v); }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.sub8((cpu.edx as u8), (cpu.eax as u8)); }
   if !cpu.zf { pc = 0x1108af99; continue; }
   pc = 0x1108af64; continue;
@@ -6733,7 +6733,7 @@ pub fn f_1108afb0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.ebp)); cpu.edx = v; }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = cpu.r32(0xa0u32.wrapping_add(cpu.edx)); cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.edi.wrapping_add(0x4c0u32); cpu.edi = v; }
   { cpu.sub16((cpu.edx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1108b064; continue; }
@@ -6785,7 +6785,7 @@ pub fn f_1108afb0(cpu: &mut Cpu) {
   pc = 0x1108b10f; continue;
  }
  0x1108b080 => {
-  { let v: u16 = cpu.r16(0x4e6u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4e6u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1108b09c; continue; }
   pc = 0x1108b08c; continue;
@@ -6881,13 +6881,13 @@ pub fn f_1108b140(cpu: &mut Cpu) {
   pc = 0x1108b15d; continue;
  }
  0x1108b15d => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.and16((cpu.ecx as u16), (cpu.ecx as u16)); }
   if cpu.zf { pc = 0x1108b1d5; continue; }
   pc = 0x1108b166; continue;
  }
  0x1108b166 => {
-  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.esi)); cpu.ebx = (cpu.ebx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ebx, v); }
   { cpu.and8((cpu.ebx as u8), (cpu.ebx as u8)); }
   if cpu.zf { pc = 0x1108b191; continue; }
   pc = 0x1108b16d; continue;
@@ -6913,8 +6913,8 @@ pub fn f_1108b140(cpu: &mut Cpu) {
   pc = 0x1108b1c5; continue;
  }
  0x1108b191 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0x18u32.wrapping_add(cpu.eax)); cpu.ebx = (cpu.ebx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
+  { let v: u8 = cpu.r8(0x18u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ebx, v); }
   { cpu.sub8((cpu.edx as u8), (cpu.ebx as u8)); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
   { let v = cpu.ecx; cpu.push(v); }
@@ -6967,7 +6967,7 @@ pub fn f_1108b140(cpu: &mut Cpu) {
   pc = 0x1108b1ea; continue;
  }
  0x1108b1ea => {
-  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x1108b2a2; continue; }
   pc = 0x1108b1fa; continue;
@@ -7002,13 +7002,13 @@ pub fn f_1108b140(cpu: &mut Cpu) {
   pc = 0x1108b245; continue;
  }
  0x1108b245 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x1108b299; continue; }
   pc = 0x1108b24e; continue;
  }
  0x1108b24e => {
-  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { cpu.and8((cpu.edx as u8), (cpu.edx as u8)); }
   if cpu.zf { pc = 0x1108b277; continue; }
   pc = 0x1108b255; continue;
@@ -7033,7 +7033,7 @@ pub fn f_1108b140(cpu: &mut Cpu) {
   pc = 0x1108b289; continue;
  }
  0x1108b277 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x1cu32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x1cu32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -7074,7 +7074,7 @@ pub fn f_1108b140(cpu: &mut Cpu) {
  0x1108b2ae => {
   { let v: u32 = cpu.r32(0x198u32.wrapping_add(cpu.edi)); cpu.edx = v; }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.edx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(4))); cpu.ecx = v; }
   { cpu.sub16(cpu.r16(0x6u32.wrapping_add(cpu.ecx)), 0x1cu16); }
@@ -7091,7 +7091,7 @@ pub fn f_1108b140(cpu: &mut Cpu) {
  }
  0x1108b2d4 => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebx)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x18u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v = cpu.ecx; cpu.push(v); }
@@ -7127,7 +7127,7 @@ pub fn f_1108b300(cpu: &mut Cpu) {
   { let v = cpu.esi; cpu.push(v); }
   { let v: u32 = cpu.ecx; cpu.esi = v; }
   { let v = cpu.eax; cpu.push(v); }
-  { let v: u8 = 0xfbu8; cpu.ebx = (cpu.ebx & 0xffffff00) | v as u32; }
+  { let v: u8 = 0xfbu8; Cpu::set_low8(&mut cpu.ebx, v); }
   cpu.push(0x1108b313); f_1108b140(cpu);
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.esp)); cpu.eax = v; }
   { cpu.and32(cpu.eax, cpu.eax); }
@@ -7135,7 +7135,7 @@ pub fn f_1108b300(cpu: &mut Cpu) {
   pc = 0x1108b31b; continue;
  }
  0x1108b31b => {
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.eax)); cpu.ebx = (cpu.ebx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ebx, v); }
   pc = 0x1108b321; continue;
  }
  0x1108b321 => {
@@ -7160,7 +7160,7 @@ pub fn f_1108b300(cpu: &mut Cpu) {
   { cpu.sub8((cpu.ebx as u8), 0xfbu8); }
   { let v: u32 = cpu.r32(0x1acu32.wrapping_add(cpu.ecx)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.eax)); cpu.eax = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.eax)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.edx; cpu.w32(0x18u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x4ecu32.wrapping_add(cpu.esi)); cpu.edx = v; }
   { let v: u8 = 0x2bu8; cpu.w8(0xcu32.wrapping_add(cpu.esp), v); }
@@ -7176,7 +7176,7 @@ pub fn f_1108b300(cpu: &mut Cpu) {
  0x1108b383 => {
   { let v: u32 = cpu.r32(0x1acu32.wrapping_add(cpu.ecx)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.eax)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x16u32.wrapping_add(cpu.esp), v); }
   pc = 0x1108b393; continue;
  }
@@ -7235,11 +7235,11 @@ pub fn f_1108b300(cpu: &mut Cpu) {
   pc = 0x1108b3e0; continue;
  }
  0x1108b3e0 => {
-  { let v: u8 = 0xfeu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = 0xfeu8; Cpu::set_low8(&mut cpu.eax, v); }
   pc = 0x1108b3e7; continue;
  }
  0x1108b3e4 => {
-  { let v: u8 = cpu.r8(0x19u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x19u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.eax, v); }
   pc = 0x1108b3e7; continue;
  }
  0x1108b3e7 => {
@@ -7313,7 +7313,7 @@ pub fn f_1108b430(cpu: &mut Cpu) {
   pc = 0x1108b464; continue;
  }
  0x1108b464 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x1108b4bd; continue; }
   pc = 0x1108b46d; continue;
@@ -7343,7 +7343,7 @@ pub fn f_1108b430(cpu: &mut Cpu) {
   pc = 0x1108b4ab; continue;
  }
  0x1108b497 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -7383,7 +7383,7 @@ pub fn f_1108b430(cpu: &mut Cpu) {
   pc = 0x1108b4db; continue;
  }
  0x1108b4db => {
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.edi = v; }
   { let v = cpu.edi; cpu.push(v); }
@@ -7436,7 +7436,7 @@ pub fn f_1108b430(cpu: &mut Cpu) {
   cpu.push(0x1108b546); f_11028b90(cpu);
   { let v: u32 = cpu.esi; cpu.w32(0x4e2u32.wrapping_add(cpu.ebp), v); }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.esp)); cpu.ebp = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x1108b592; continue; }
   pc = 0x1108b559; continue;
@@ -7581,7 +7581,7 @@ pub fn f_1108b650(cpu: &mut Cpu) {
   pc = 0x1108b66f; continue;
  }
  0x1108b66f => {
-  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebx)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.and16((cpu.ecx as u16), (cpu.ecx as u16)); }
   if cpu.zf { pc = 0x1108b770; continue; }
   pc = 0x1108b67f; continue;
@@ -7762,10 +7762,10 @@ pub fn f_1108b7c0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edi)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x1acu32.wrapping_add(cpu.ecx)); cpu.esi = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.eax)); cpu.ebp = v; }
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.esi)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.edx, v); }
   { cpu.sub8((cpu.ecx as u8), (cpu.edx as u8)); }
   if !cpu.zf { pc = 0x1108b810; continue; }
   pc = 0x1108b7f0; continue;
@@ -7776,7 +7776,7 @@ pub fn f_1108b7c0(cpu: &mut Cpu) {
   pc = 0x1108b7f8; continue;
  }
  0x1108b7f8 => {
-  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.eax)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x52u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v = cpu.eax; cpu.push(v); }
   cpu.push(0x1108b808); f_11003d20(cpu);
@@ -7799,7 +7799,7 @@ pub fn f_1108b7c0(cpu: &mut Cpu) {
   pc = 0x1108b820; continue;
  }
  0x1108b820 => {
-  { let v: u16 = cpu.r16(0xccu32.wrapping_add(cpu.eax)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xccu32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x1108b84c; continue; }
   pc = 0x1108b82c; continue;
@@ -7844,7 +7844,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { cpu.sub32(cpu.edx, cpu.edi); }
   { let v: u16 = (cpu.edi as u16); cpu.w16(0x24u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.esi = v; }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { cpu.sub32(cpu.eax, 0xffffffffu32); }
@@ -7857,7 +7857,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x198u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.edx)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), 0x9u16); }
   if cpu.zf { pc = 0x1108b8d2; continue; }
   pc = 0x1108b8bc; continue;
@@ -7900,7 +7900,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
  }
  0x1108b8ff => {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.eax = v; }
-  { let v: u8 = cpu.r8(0xau32.wrapping_add(cpu.ebx)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xau32.wrapping_add(cpu.ebx)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x1acu32.wrapping_add(cpu.eax)); cpu.ebp = v; }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.edx = v; }
@@ -7922,7 +7922,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
   pc = 0x1108b933; continue;
  }
  0x1108b933 => {
-  { let v: u8 = cpu.r8(0xbu32.wrapping_add(cpu.ebx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xbu32.wrapping_add(cpu.ebx)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v = cpu.ecx; cpu.push(v); }
@@ -7951,7 +7951,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
   pc = 0x1108b99c; continue;
  }
  0x1108b963 => {
-  { let v: u8 = cpu.r8(0xau32.wrapping_add(cpu.ebx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xau32.wrapping_add(cpu.ebx)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.sub8((cpu.eax as u8), 0xffu8); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x18u32.wrapping_add(cpu.esp), v); }
   if !cpu.zf { pc = 0x1108b975; continue; }
@@ -7997,7 +7997,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
   { let v: u32 = cpu.shr32(cpu.ecx, 2u32); cpu.ecx = v; }
   { cpu.movs(4, true); }
   { let v: u32 = cpu.eax; cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0xbu32.wrapping_add(cpu.ebx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xbu32.wrapping_add(cpu.ebx)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.ecx & 0x3u32; cpu.ecx = v; }
   { cpu.sub8((cpu.eax as u8), 0xffu8); }
   { cpu.movs(1, true); }
@@ -8066,7 +8066,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
  }
  0x1108ba2f => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.ebp)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.sub8((cpu.eax as u8), cpu.r8(0x1cu32.wrapping_add(cpu.edx))); }
   if !cpu.zf { pc = 0x1108ba4e; continue; }
   pc = 0x1108ba39; continue;
@@ -8078,7 +8078,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
   pc = 0x1108ba42; continue;
  }
  0x1108ba42 => {
-  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = 0x41200000u32; cpu.w32(0x76u32.wrapping_add(cpu.eax), v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x74u32.wrapping_add(cpu.eax), v); }
   pc = 0x1108ba4e; continue;
@@ -8104,7 +8104,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
  0x1108ba64 => {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { cpu.sub32(cpu.ecx, cpu.esi); }
-  { let v: u8 = (cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.edi = v; }
   pc = 0x1108ba6d; continue;
  }
@@ -8123,7 +8123,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.edx; cpu.w32(0x18u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.ebp)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.sub8((cpu.eax as u8), cpu.r8(0x1cu32.wrapping_add(cpu.edx))); }
   if cpu.zf { pc = 0x1108baa1; continue; }
   pc = 0x1108ba97; continue;
@@ -8177,7 +8177,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.edx = v; }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { cpu.and32(cpu.eax, cpu.eax); }
-  { let v: u8 = ((cpu.sf != cpu.of)) as u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = ((cpu.sf != cpu.of)) as u8; Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.dec32(cpu.ecx); cpu.ecx = v; }
   { let v: u32 = cpu.ecx & cpu.eax; cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x26u32.wrapping_add(cpu.edx)); cpu.eax = v; }
@@ -8278,7 +8278,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
  }
  0x1108bbb3 => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.edx)); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.edx, v); }
   { cpu.sub8((cpu.edx as u8), cpu.r8(0xd4u32.wrapping_add(cpu.eax))); }
   if !cpu.zf { pc = 0x1108bbc9; continue; }
   pc = 0x1108bbc1; continue;
@@ -8348,7 +8348,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
  }
  0x1108bc3d => {
   { let v: u32 = 0x0u32; cpu.w32(0x4e2u32.wrapping_add(cpu.ebp), v); }
-  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.and16((cpu.ecx as u16), (cpu.ecx as u16)); }
   if cpu.zf { pc = 0x1108be02; continue; }
   pc = 0x1108bc57; continue;
@@ -8420,7 +8420,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x20u32.wrapping_add(cpu.esp)); cpu.edx = v; }
   { let v: u32 = cpu.eax; cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x18u32.wrapping_add(cpu.edx)); cpu.ebx = (cpu.ebx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x18u32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.ebx, v); }
   { let v: u32 = cpu.shr32(cpu.ecx, 16u32); cpu.ecx = v; }
   { cpu.sub8((cpu.ecx as u8), (cpu.ebx as u8)); }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0x18u32.wrapping_add(cpu.esp), v); }
@@ -8460,7 +8460,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
  0x1108bd21 => {
   { let v: u32 = cpu.eax; cpu.ebx = v; }
   { let v: u32 = cpu.ebx; cpu.w32(0x4e2u32.wrapping_add(cpu.ebp), v); }
-  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.and16((cpu.ecx as u16), (cpu.ecx as u16)); }
   if cpu.zf { pc = 0x1108be02; continue; }
   pc = 0x1108bd39; continue;
@@ -8523,13 +8523,13 @@ pub fn f_1108b870(cpu: &mut Cpu) {
   pc = 0x1108bdf7; continue;
  }
  0x1108bda6 => {
-  { let v: u8 = cpu.r8(0xau32.wrapping_add(cpu.ebx)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xau32.wrapping_add(cpu.ebx)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v = cpu.ecx; cpu.push(v); }
   cpu.push(0x1108bdaf); f_11087230(cpu);
   { let v: u32 = cpu.eax; cpu.edi = v; }
   { let v: u32 = cpu.esp.wrapping_add(0x4u32); cpu.esp = v; }
   { let v: u32 = cpu.edi; cpu.w32(0x4e2u32.wrapping_add(cpu.ebp), v); }
-  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x1108be02; continue; }
   pc = 0x1108bdc6; continue;
@@ -8573,7 +8573,7 @@ pub fn f_1108b870(cpu: &mut Cpu) {
   { let v = cpu.ebx; cpu.push(v); }
   { let v: u32 = cpu.ebp; cpu.ecx = v; }
   let t = cpu.r32(0x20u32.wrapping_add(cpu.edx)); cpu.push(0x1108be0d); cpu.call(t);
-  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4c0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1108be97; continue; }
   pc = 0x1108be19; continue;
@@ -8745,7 +8745,7 @@ pub fn f_1108bf10(cpu: &mut Cpu) {
  0x1108bf30 => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { let v: u32 = cpu.edi ^ cpu.edi; cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(1))); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = 0x4u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(1)); cpu.eax = v; }
   { cpu.sub16((cpu.ecx as u16), (cpu.edi as u16)); }
   { let v: u32 = cpu.eax; cpu.w32(0x14u32.wrapping_add(cpu.esp), v); }
@@ -8900,7 +8900,7 @@ pub fn f_1108c030(cpu: &mut Cpu) {
  }
  0x1108c077 => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebp)); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ebx).wrapping_add(cpu.eax.wrapping_mul(1))); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ebx).wrapping_add(cpu.eax.wrapping_mul(1))); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = 0x4u32.wrapping_add(cpu.ebx).wrapping_add(cpu.eax.wrapping_mul(1)); cpu.eax = v; }
   { cpu.sub16((cpu.edx as u16), (cpu.edi as u16)); }
   { let v: u32 = cpu.eax; cpu.w32(0x14u32.wrapping_add(cpu.esp), v); }
@@ -9387,7 +9387,7 @@ pub fn f_1108c350(cpu: &mut Cpu) {
   { let v: u32 = cpu.edi; cpu.w32(0x20u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(8)), v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { let v: u32 = 0x4u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(1)); cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x1108c4cb; continue; }
   pc = 0x1108c4b7; continue;
@@ -9402,7 +9402,7 @@ pub fn f_1108c350(cpu: &mut Cpu) {
  }
  0x1108c4cb => {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   { let v: u32 = 0x78u32.wrapping_add(cpu.edx); cpu.ebp = v; }
   if cpu.zf { pc = 0x1108c4e8; continue; }
@@ -9912,7 +9912,7 @@ pub fn f_1108c8e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
   { let v: u32 = cpu.pop(); cpu.ebp = v; }
-  { let v: u8 = (cpu.eax as u8) ^ (cpu.eax as u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) ^ (cpu.eax as u8); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.pop(); cpu.ebx = v; }
   { let v: u32 = cpu.add32(cpu.esp, 0x64u32); cpu.esp = v; }
   cpu.esp = cpu.esp.wrapping_add(12);  return;
@@ -10031,7 +10031,7 @@ pub fn f_1108c8e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
   { let v: u32 = cpu.pop(); cpu.ebp = v; }
-  { let v: u8 = 0x1u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = 0x1u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.pop(); cpu.ebx = v; }
   { let v: u32 = cpu.add32(cpu.esp, 0x64u32); cpu.esp = v; }
   cpu.esp = cpu.esp.wrapping_add(12);  return;
@@ -10851,7 +10851,7 @@ pub fn f_1108d0a0(cpu: &mut Cpu) {
  }
  0x1108d305 => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edi)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) & 0xfeu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xfeu8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.edi), v); }
   pc = 0x1108d30d; continue;
  }
@@ -11303,7 +11303,7 @@ pub fn f_1108d5e0(cpu: &mut Cpu) {
   let t = cpu.r32(0x4u32.wrapping_add(cpu.edx)); cpu.push(0x1108d622); cpu.call(t);
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.eax)); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x10u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.rf32(0x10u32.wrapping_add(cpu.esp)); cpu.fpush(v); }
   { let v = cpu.st(0) * cpu.rf32(0x10u32.wrapping_add(cpu.esp)); cpu.set_st(0, v); }
   { cpu.and8((cpu.eax as u8), 0x18u8); }
@@ -11434,7 +11434,7 @@ pub fn f_1108d5e0(cpu: &mut Cpu) {
  }
  0x1108d7df => {
   { let v: u32 = cpu.r32(0x3cu32.wrapping_add(cpu.edi)); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.ebx.wrapping_add(cpu.ecx); cpu.ebx = v; }
   { cpu.and8((cpu.eax as u8), 0x2u8); }
   if cpu.zf { pc = 0x1108d83d; continue; }
@@ -12549,7 +12549,7 @@ pub fn f_1108d5e0(cpu: &mut Cpu) {
  }
  0x1108e785 => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.edx = v; }
-  { let v: u8 = ((cpu.edx >> 8) as u8) & 0xefu8; cpu.edx = (cpu.edx & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.edx >> 8) as u8) & 0xefu8; Cpu::set_high8(&mut cpu.edx, v); }
   { let v: u32 = cpu.edx; cpu.eax = v; }
   { let v: u32 = cpu.edx; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { cpu.and8(((cpu.eax >> 8) as u8), 0x20u8); }
@@ -12563,7 +12563,7 @@ pub fn f_1108d5e0(cpu: &mut Cpu) {
   pc = 0x1108e79f; continue;
  }
  0x1108e79f => {
-  { let v: u8 = ((cpu.eax >> 8) as u8) | 0x10u8; cpu.eax = (cpu.eax & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.eax >> 8) as u8) | 0x10u8; Cpu::set_high8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   pc = 0x1108e7eb; continue;
  }
@@ -12860,7 +12860,7 @@ pub fn f_1108ea10(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x48u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.r32(0xbcu32.wrapping_add(cpu.ecx)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x78u32.wrapping_add(cpu.edx)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
@@ -12954,7 +12954,7 @@ pub fn f_1108ea10(cpu: &mut Cpu) {
  0x1108eb55 => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.ebx; cpu.w32(0x8u32.wrapping_add(cpu.esi), v); }
-  { let v: u8 = (cpu.eax as u8) & 0xfbu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xfbu8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.esi), v); }
   pc = 0x1108eb5e; continue;
  }
@@ -13416,7 +13416,7 @@ pub fn f_1108ea10(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax; cpu.w32(0x10u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v = (cpu.r32(0x10u32.wrapping_add(cpu.esp)) as i32 as f64); cpu.fpush(v); }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.st(0) * cpu.rf32(0x111808bcu32); cpu.set_st(0, v); }
   { let v: u32 = 0x0u32; cpu.w32(0x8u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.esi), v); }
@@ -13562,7 +13562,7 @@ pub fn f_1108ea10(cpu: &mut Cpu) {
   pc = 0x1108f317; continue;
  }
  0x1108f317 => {
-  { let v: u8 = (cpu.eax as u8) | 0x20u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x20u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.esi), v); }
   pc = 0x1108f81b; continue;
  }
@@ -13573,7 +13573,7 @@ pub fn f_1108ea10(cpu: &mut Cpu) {
   pc = 0x1108f32a; continue;
  }
  0x1108f32a => {
-  { let v: u8 = (cpu.eax as u8) & 0xefu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xefu8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.ebx; cpu.w32(0x10u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x44u32.wrapping_add(cpu.esi)); cpu.eax = v; }
@@ -13591,7 +13591,7 @@ pub fn f_1108ea10(cpu: &mut Cpu) {
   { let v: u32 = 0x0u32; cpu.w32(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebx.wrapping_mul(1)), v); }
   { let v: u32 = cpu.eax.wrapping_add(cpu.ebx); cpu.eax = v; }
   { let v: u32 = 0xffffffffu32; cpu.w32(0x4u32.wrapping_add(cpu.eax), v); }
-  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { cpu.and8((cpu.ecx as u8), 0x2u8); }
   if cpu.zf { pc = 0x1108f3a0; continue; }
   pc = 0x1108f356; continue;
@@ -14071,7 +14071,7 @@ pub fn f_1108ea10(cpu: &mut Cpu) {
  }
  0x1108f8fa => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) & 0xbfu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xbfu8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.esi), v); }
   pc = 0x1108fb1d; continue;
  }
@@ -14134,7 +14134,7 @@ pub fn f_1108ea10(cpu: &mut Cpu) {
   { let v: u32 = cpu.edx; cpu.w32(0x28u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.eax; cpu.w32(0x2cu32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) | 0x40u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x40u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.esi), v); }
   pc = 0x1108fb1d; continue;
  }
@@ -14195,7 +14195,7 @@ pub fn f_1108ea10(cpu: &mut Cpu) {
   { let v = cpu.st(0); cpu.wf32(0x24u32.wrapping_add(cpu.esi), v); cpu.fpop(); }
   { let v: u32 = cpu.ecx; cpu.w32(0x2cu32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) | 0x40u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x40u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.edx; cpu.w32(0x28u32.wrapping_add(cpu.esi), v); }
   { let v = cpu.st(0); cpu.set_st(0, v); cpu.fpop(); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.esi), v); }
@@ -14509,7 +14509,7 @@ pub fn f_1108fd00(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.ebp = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.eax = v; }
   { let v: u32 = cpu.edx ^ cpu.edx; cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.eax)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v = cpu.edx; cpu.push(v); }
   let t = cpu.r32(0x28u32.wrapping_add(cpu.ebp)); cpu.push(0x1108fda4); cpu.call(t);
   { let v: u32 = cpu.inc32(cpu.esi); cpu.esi = v; }
@@ -14588,7 +14588,7 @@ pub fn f_1108fd00(cpu: &mut Cpu) {
   let t = cpu.r32(0x4u32.wrapping_add(cpu.edx)); cpu.push(0x1108fe4a); cpu.call(t);
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.eax)); cpu.eax = v; }
   { let v: u32 = cpu.edx ^ cpu.edx; cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub32(cpu.edx, cpu.eax); }
   if !cpu.zf { pc = 0x1108fec7; continue; }
   pc = 0x1108fe56; continue;
@@ -14859,7 +14859,7 @@ pub fn f_11090010(cpu: &mut Cpu) {
  }
  0x11090061 => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = cpu.or8((cpu.eax as u8), 0x2u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.or8((cpu.eax as u8), 0x2u8); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.esi), v); }
   pc = 0x11090067; continue;
  }
@@ -14997,7 +14997,7 @@ pub fn f_11090070(cpu: &mut Cpu) {
   { let v = cpu.eax; cpu.push(v); }
   cpu.push(0x110901d1); f_11002100(cpu);
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebp)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) | 0x20u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x20u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.st(0); cpu.wf32(0x34u32.wrapping_add(cpu.ebp), v); cpu.fpop(); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.ebp), v); }
   pc = 0x110901e7; continue;
@@ -15162,7 +15162,7 @@ pub fn f_11090070(cpu: &mut Cpu) {
   { let v = cpu.st(0); cpu.wf32(0x34u32.wrapping_add(cpu.esp), v); cpu.fpop(); }
   cpu.push(0x110903a3); f_1116213a(cpu);
   { let v: u32 = cpu.eax; cpu.w32(0x10u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v = (cpu.r32(0x10u32.wrapping_add(cpu.esp)) as i32 as f64); cpu.fpush(v); }
   { cpu.and8((cpu.eax as u8), 0x2u8); }
   { let v = cpu.st(0) * cpu.rf32(0x68u32.wrapping_add(cpu.esp)); cpu.set_st(0, v); }
@@ -15195,7 +15195,7 @@ pub fn f_11090070(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx; cpu.w32(0x8cu32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.edx; cpu.w32(0x90u32.wrapping_add(cpu.esp), v); }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.eax)); cpu.esi = (cpu.esi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.esi, v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v = 0x1u32; cpu.push(v); }
   { let v = cpu.esi; cpu.push(v); }
@@ -15211,7 +15211,7 @@ pub fn f_11090070(cpu: &mut Cpu) {
   let t = cpu.r32(0xcu32.wrapping_add(cpu.edx)); cpu.push(0x11090455); cpu.call(t);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v = cpu.esi; cpu.push(v); }
-  { let v: u8 = (cpu.eax as u8) & 0xf3u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf3u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = v; }
@@ -15253,7 +15253,7 @@ pub fn f_11090070(cpu: &mut Cpu) {
   pc = 0x110904d4; continue;
  }
  0x110904d4 => {
-  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.st(0); cpu.wf32(0x74u32.wrapping_add(cpu.esp), v); cpu.fpop(); }
   { cpu.and8((cpu.eax as u8), 0x20u8); }
   if cpu.zf { pc = 0x11090504; continue; }
@@ -15262,7 +15262,7 @@ pub fn f_11090070(cpu: &mut Cpu) {
  0x110904df => {
   { let v: u32 = cpu.r32(0x6cu32.wrapping_add(cpu.esp)); cpu.eax = v; }
   { let v = 0xffffffffu32; cpu.push(v); }
-  { let v: u8 = (cpu.eax as u8) | 0x1u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x1u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = 0xdu32; cpu.push(v); }
   { let v: u32 = cpu.eax; cpu.w32(0x74u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x48u32.wrapping_add(cpu.ebp)); cpu.eax = v; }
@@ -15289,7 +15289,7 @@ pub fn f_11090070(cpu: &mut Cpu) {
   { let v: u32 = cpu.ebx; cpu.w32(0x18u32.wrapping_add(cpu.edi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.eax = v; }
   { let v: u32 = 0x78u32.wrapping_add(cpu.eax); cpu.ebx = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x11090536; continue; }
   pc = 0x1109052e; continue;
@@ -15461,7 +15461,7 @@ pub fn f_11090070(cpu: &mut Cpu) {
   pc = 0x11090699; continue;
  }
  0x11090699 => {
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.esi.wrapping_add(0x78u32); cpu.esi = v; }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110906b0; continue; }
@@ -15484,7 +15484,7 @@ pub fn f_11090070(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax; cpu.w32(0x14u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.eax; cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   pc = 0x110906cf; continue;
  }
  0x110906c8 => {
@@ -15667,7 +15667,7 @@ pub fn f_11090070(cpu: &mut Cpu) {
  0x1109084f => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebp)); cpu.eax = v; }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
-  { let v: u8 = (cpu.eax as u8) & 0xfeu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xfeu8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.ebp), v); }
   { let v: u32 = cpu.pop(); cpu.ebp = v; }
   { let v: u32 = cpu.pop(); cpu.ebx = v; }
@@ -15862,7 +15862,7 @@ pub fn f_11090970(cpu: &mut Cpu) {
   pc = 0x11090992; continue;
  }
  0x11090992 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110909fe; continue; }
   pc = 0x1109099b; continue;
@@ -15886,7 +15886,7 @@ pub fn f_11090970(cpu: &mut Cpu) {
   pc = 0x110909e8; continue;
  }
  0x110909b6 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.ecx; cpu.push(v); }
   { cpu.sub8((cpu.edx as u8), cpu.r8(0x18u32.wrapping_add(cpu.eax))); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
@@ -15932,7 +15932,7 @@ pub fn f_11090970(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(4);  return;
  }
  0x110909fe => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub16((cpu.edx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11090b07; continue; }
   pc = 0x11090a0a; continue;
@@ -15976,7 +15976,7 @@ pub fn f_11090970(cpu: &mut Cpu) {
   pc = 0x11090a4d; continue;
  }
  0x11090a4d => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11090abf; continue; }
   pc = 0x11090a56; continue;
@@ -16006,7 +16006,7 @@ pub fn f_11090970(cpu: &mut Cpu) {
   pc = 0x11090aaf; continue;
  }
  0x11090a7d => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { cpu.sub8((cpu.edx as u8), cpu.r8(0x18u32.wrapping_add(cpu.ecx))); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
@@ -16143,8 +16143,8 @@ pub fn f_11090b10(cpu: &mut Cpu) {
  0x11090b7b => {
   { let v: u32 = cpu.r32(0x8cu32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.ecx; cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) & 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.neg8((cpu.eax as u8)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.neg8((cpu.eax as u8)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.sbb32(cpu.eax, cpu.eax); cpu.eax = v; }
   { let v: u32 = cpu.neg32(cpu.eax); cpu.eax = v; }
   { let v: u32 = cpu.inc32(cpu.eax); cpu.eax = v; }
@@ -16252,7 +16252,7 @@ pub fn f_11090c00(cpu: &mut Cpu) {
   pc = 0x11090c3e; continue;
  }
  0x11090c3e => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11090c6c; continue; }
   pc = 0x11090c47; continue;
@@ -16266,7 +16266,7 @@ pub fn f_11090c00(cpu: &mut Cpu) {
   pc = 0x11090c51; continue;
  }
  0x11090c51 => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11090c6c; continue; }
   pc = 0x11090c5a; continue;
@@ -16284,7 +16284,7 @@ pub fn f_11090c00(cpu: &mut Cpu) {
  }
  0x11090c6c => {
   { let v: u32 = 0x78u32.wrapping_add(cpu.eax); cpu.ebp = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11090d0b; continue; }
   pc = 0x11090c7f; continue;
@@ -16300,24 +16300,24 @@ pub fn f_11090c00(cpu: &mut Cpu) {
   { let v: u8 = (cpu.eax as u8); cpu.w8(0xbu32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edi)); cpu.edx = v; }
   { cpu.and8(((cpu.edx >> 8) as u8), 0x6u8); }
-  { let v: u8 = (cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.ebx as u8)); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0xau32.wrapping_add(cpu.esi), v); }
   if cpu.zf { pc = 0x11090cb3; continue; }
   pc = 0x11090ca6; continue;
  }
  0x11090ca6 => {
-  { let v: u16 = cpu.r16(0xcau32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xcau32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u16 = (cpu.ecx as u16); cpu.w16(0xcu32.wrapping_add(cpu.esi), v); }
   pc = 0x11090d27; continue;
  }
  0x11090cb3 => {
-  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0xcu32.wrapping_add(cpu.esi), v); }
   pc = 0x11090d27; continue;
  }
  0x11090cc0 => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11090c6c; continue; }
   pc = 0x11090cc9; continue;
@@ -16472,7 +16472,7 @@ pub fn f_11090dd0(cpu: &mut Cpu) {
   pc = 0x11090dfe; continue;
  }
  0x11090dfe => {
-  { let v: u16 = cpu.r16(0xcu32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xcu32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11090e6f; continue; }
   pc = 0x11090e07; continue;
@@ -16495,7 +16495,7 @@ pub fn f_11090dd0(cpu: &mut Cpu) {
   pc = 0x11090e5a; continue;
  }
  0x11090e20 => {
-  { let v: u8 = cpu.r8(0xbu32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xbu32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { cpu.sub8((cpu.ecx as u8), cpu.r8(0x18u32.wrapping_add(cpu.edx))); }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0xcu32.wrapping_add(cpu.esp), v); }
   if !cpu.zf { pc = 0x11090e41; continue; }
@@ -16547,7 +16547,7 @@ pub fn f_11090dd0(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(8);  return;
  }
  0x11090e6f => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub16((cpu.edx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11090f00; continue; }
   pc = 0x11090e7c; continue;
@@ -16567,7 +16567,7 @@ pub fn f_11090dd0(cpu: &mut Cpu) {
   pc = 0x11090eb7; continue;
  }
  0x11090e96 => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub16((cpu.edx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11090f00; continue; }
   pc = 0x11090e9f; continue;
@@ -16649,7 +16649,7 @@ pub fn f_11090f10(cpu: &mut Cpu) {
   pc = 0x11090f2c; continue;
  }
  0x11090f2c => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11090f86; continue; }
   pc = 0x11090f35; continue;
@@ -16679,7 +16679,7 @@ pub fn f_11090f10(cpu: &mut Cpu) {
   pc = 0x11090f76; continue;
  }
  0x11090f5c => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -16859,7 +16859,7 @@ pub fn f_11091070(cpu: &mut Cpu) {
   pc = 0x1109108a; continue;
  }
  0x1109108a => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x1109110a; continue; }
   pc = 0x11091093; continue;
@@ -16889,7 +16889,7 @@ pub fn f_11091070(cpu: &mut Cpu) {
   pc = 0x110910f8; continue;
  }
  0x110910be => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v = cpu.edx; cpu.push(v); }
   { cpu.sub8((cpu.ecx as u8), cpu.r8(0x18u32.wrapping_add(cpu.eax))); }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0xcu32.wrapping_add(cpu.esp), v); }
@@ -17031,13 +17031,13 @@ pub fn f_11091180(cpu: &mut Cpu) {
   pc = 0x1109119d; continue;
  }
  0x1109119d => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.and16((cpu.ecx as u16), (cpu.ecx as u16)); }
   if cpu.zf { pc = 0x1109121d; continue; }
   pc = 0x110911a6; continue;
  }
  0x110911a6 => {
-  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.edx, v); }
   { cpu.and8((cpu.edx as u8), (cpu.edx as u8)); }
   if cpu.zf { pc = 0x110911d3; continue; }
   pc = 0x110911ad; continue;
@@ -17062,7 +17062,7 @@ pub fn f_11091180(cpu: &mut Cpu) {
   pc = 0x1109120d; continue;
  }
  0x110911d3 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.ecx; cpu.push(v); }
   { cpu.sub8((cpu.edx as u8), cpu.r8(0x18u32.wrapping_add(cpu.eax))); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
@@ -17108,7 +17108,7 @@ pub fn f_11091180(cpu: &mut Cpu) {
   pc = 0x11091256; continue;
  }
  0x1109121d => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x110912e6; continue; }
   pc = 0x11091229; continue;
@@ -17234,7 +17234,7 @@ pub fn f_110912f0(cpu: &mut Cpu) {
   { let v = cpu.esi; cpu.push(v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v = cpu.edi; cpu.push(v); }
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x8u32.wrapping_add(cpu.ebp); cpu.esi = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.eax & 0xffffu32; cpu.eax = v; }
@@ -17244,7 +17244,7 @@ pub fn f_110912f0(cpu: &mut Cpu) {
   { let v: u16 = (cpu.eax as u16); cpu.w16(0x0u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { cpu.sub32(cpu.edx, 0x3u32); }
-  { let v: u8 = (cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.ebx ^ cpu.ebx; cpu.ebx = v; }
   { cpu.sub16(cpu.r16(0x4u32.wrapping_add(cpu.esi)), (cpu.ebx as u16)); }
   if !cpu.zf { pc = 0x11091330; continue; }
@@ -17273,7 +17273,7 @@ pub fn f_110912f0(cpu: &mut Cpu) {
   pc = 0x11091351; continue;
  }
  0x11091351 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110913c8; continue; }
   pc = 0x1109135a; continue;
@@ -17303,7 +17303,7 @@ pub fn f_110912f0(cpu: &mut Cpu) {
   pc = 0x110913b8; continue;
  }
  0x11091384 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { cpu.sub8((cpu.edx as u8), cpu.r8(0x18u32.wrapping_add(cpu.ecx))); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x18u32.wrapping_add(cpu.esp), v); }
@@ -17348,7 +17348,7 @@ pub fn f_110912f0(cpu: &mut Cpu) {
   pc = 0x110913ff; continue;
  }
  0x110913c8 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub16((cpu.edx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110914b1; continue; }
   pc = 0x110913d4; continue;
@@ -17430,8 +17430,8 @@ pub fn f_110912f0(cpu: &mut Cpu) {
  0x11091464 => {
   { let v: u32 = cpu.r32(0x8cu32.wrapping_add(cpu.edi)); cpu.ebx = v; }
   { let v: u32 = cpu.ebx; cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) & 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.neg8((cpu.eax as u8)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.neg8((cpu.eax as u8)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.sbb32(cpu.eax, cpu.eax); cpu.eax = v; }
   { let v: u32 = cpu.neg32(cpu.eax); cpu.eax = v; }
   { let v: u32 = cpu.inc32(cpu.eax); cpu.eax = v; }
@@ -17497,7 +17497,7 @@ pub fn f_110914c0(cpu: &mut Cpu) {
  0x110914d9 => {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x198u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.edx)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.edx = v; }
@@ -17561,7 +17561,7 @@ pub fn f_110914c0(cpu: &mut Cpu) {
   cpu.push(0x11091553); f_11090b10(cpu);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.esp.wrapping_add(0x8u32); cpu.esp = v; }
-  { let v: u8 = cpu.and8(((cpu.eax >> 8) as u8), 0xefu8); cpu.eax = (cpu.eax & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = cpu.and8(((cpu.eax >> 8) as u8), 0xefu8); Cpu::set_high8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   pc = 0x1109155f; continue;
  }
@@ -17599,7 +17599,7 @@ pub fn f_11091570(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0xau32.wrapping_add(cpu.ebp), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0xbu32.wrapping_add(cpu.ebp), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0xcu32.wrapping_add(cpu.ebp), v); }
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   { cpu.sub16((cpu.edi as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11091727; continue; }
   pc = 0x110915ad; continue;
@@ -17702,7 +17702,7 @@ pub fn f_11091570(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(4);  return;
  }
  0x11091679 => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   { cpu.sub16((cpu.edi as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11091727; continue; }
   pc = 0x11091686; continue;
@@ -17827,7 +17827,7 @@ pub fn f_11091730(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0xau32.wrapping_add(cpu.ebp), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0xbu32.wrapping_add(cpu.ebp), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0xcu32.wrapping_add(cpu.ebp), v); }
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110917de; continue; }
   pc = 0x11091767; continue;
@@ -17855,7 +17855,7 @@ pub fn f_11091730(cpu: &mut Cpu) {
   pc = 0x110917c7; continue;
  }
  0x11091794 => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110917de; continue; }
   pc = 0x1109179d; continue;
@@ -17900,7 +17900,7 @@ pub fn f_11091730(cpu: &mut Cpu) {
   pc = 0x110917de; continue;
  }
  0x110917de => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   { cpu.sub16((cpu.edi as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11091893; continue; }
   pc = 0x110917eb; continue;
@@ -18033,7 +18033,7 @@ pub fn f_110918a0(cpu: &mut Cpu) {
   pc = 0x110918de; continue;
  }
  0x110918de => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109190c; continue; }
   pc = 0x110918e7; continue;
@@ -18047,7 +18047,7 @@ pub fn f_110918a0(cpu: &mut Cpu) {
   pc = 0x110918f1; continue;
  }
  0x110918f1 => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109190c; continue; }
   pc = 0x110918fa; continue;
@@ -18065,7 +18065,7 @@ pub fn f_110918a0(cpu: &mut Cpu) {
  }
  0x1109190c => {
   { let v: u32 = 0x78u32.wrapping_add(cpu.eax); cpu.ebp = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110919b5; continue; }
   pc = 0x1109191f; continue;
@@ -18081,14 +18081,14 @@ pub fn f_110918a0(cpu: &mut Cpu) {
   { let v: u8 = (cpu.eax as u8); cpu.w8(0xbu32.wrapping_add(cpu.edi), v); }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.edx = v; }
   { cpu.and8(((cpu.edx >> 8) as u8), 0x6u8); }
-  { let v: u8 = (cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.ebx as u8)); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0xau32.wrapping_add(cpu.edi), v); }
   if cpu.zf { pc = 0x11091958; continue; }
   pc = 0x11091946; continue;
  }
  0x11091946 => {
-  { let v: u16 = cpu.r16(0xcau32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xcau32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u16 = (cpu.ecx as u16); cpu.w16(0xcu32.wrapping_add(cpu.edi), v); }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
@@ -18097,7 +18097,7 @@ pub fn f_110918a0(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(8);  return;
  }
  0x11091958 => {
-  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0xcu32.wrapping_add(cpu.edi), v); }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
@@ -18106,7 +18106,7 @@ pub fn f_110918a0(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(8);  return;
  }
  0x1109196a => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109190c; continue; }
   pc = 0x11091973; continue;
@@ -18211,7 +18211,7 @@ pub fn f_110919e0(cpu: &mut Cpu) {
   pc = 0x11091a2b; continue;
  }
  0x11091a2b => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11091aae; continue; }
   pc = 0x11091a34; continue;
@@ -18242,7 +18242,7 @@ pub fn f_110919e0(cpu: &mut Cpu) {
   pc = 0x11091a9a; continue;
  }
  0x11091a64 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { cpu.sub8((cpu.edx as u8), cpu.r8(0x18u32.wrapping_add(cpu.ecx))); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
@@ -18457,7 +18457,7 @@ pub fn f_11091be0(cpu: &mut Cpu) {
   pc = 0x11091c24; continue;
  }
  0x11091c24 => {
-  { let v: u16 = cpu.r16(0xcu32.wrapping_add(cpu.ebp)); cpu.esi = (cpu.esi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xcu32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.esi, v); }
   { cpu.sub16((cpu.esi as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11091cea; continue; }
   pc = 0x11091c31; continue;
@@ -18496,8 +18496,8 @@ pub fn f_11091be0(cpu: &mut Cpu) {
   pc = 0x11091cca; continue;
  }
  0x11091c67 => {
-  { let v: u8 = cpu.r8(0xbu32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0x18u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xbu32.wrapping_add(cpu.ebp)); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.r8(0x18u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.edx as u8)); }
   if !cpu.zf { pc = 0x11091c86; continue; }
   pc = 0x11091c71; continue;
@@ -18516,7 +18516,7 @@ pub fn f_11091be0(cpu: &mut Cpu) {
  }
  0x11091c86 => {
   { let v: u32 = cpu.r32(0x4eu32.wrapping_add(cpu.ecx)); cpu.edx = v; }
-  { let v: u8 = cpu.dec8((cpu.eax as u8)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.dec8((cpu.eax as u8)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.edx)); cpu.eax = v; }
@@ -18573,7 +18573,7 @@ pub fn f_11091be0(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(4);  return;
  }
  0x11091cea => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11091da7; continue; }
   pc = 0x11091cf7; continue;
@@ -18614,7 +18614,7 @@ pub fn f_11091be0(cpu: &mut Cpu) {
   pc = 0x11091d80; continue;
  }
  0x11091d3a => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11091da7; continue; }
   pc = 0x11091d43; continue;
@@ -18732,7 +18732,7 @@ pub fn f_11091dc0(cpu: &mut Cpu) {
   pc = 0x11091df2; continue;
  }
  0x11091df2 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x11091e65; continue; }
   pc = 0x11091dfb; continue;
@@ -18755,7 +18755,7 @@ pub fn f_11091dc0(cpu: &mut Cpu) {
   pc = 0x11091e4d; continue;
  }
  0x11091e15 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { cpu.sub8((cpu.ecx as u8), cpu.r8(0x18u32.wrapping_add(cpu.edx))); }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0xcu32.wrapping_add(cpu.esp), v); }
@@ -18877,7 +18877,7 @@ pub fn f_11091f00(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx; cpu.ebp = v; }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v = cpu.esi; cpu.push(v); }
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = 0x8u32.wrapping_add(cpu.ebp); cpu.edi = v; }
@@ -18908,7 +18908,7 @@ pub fn f_11091f00(cpu: &mut Cpu) {
   pc = 0x11091f4d; continue;
  }
  0x11091f4d => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x11091fcc; continue; }
   pc = 0x11091f56; continue;
@@ -18938,7 +18938,7 @@ pub fn f_11091f00(cpu: &mut Cpu) {
   pc = 0x11091fba; continue;
  }
  0x11091f80 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { cpu.sub8((cpu.ecx as u8), cpu.r8(0x18u32.wrapping_add(cpu.edx))); }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
@@ -19068,7 +19068,7 @@ pub fn f_11091f00(cpu: &mut Cpu) {
   let t = cpu.r32(0x111856c4u32); cpu.push(0x110920a7); cpu.call(t);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.edx = v; }
   { let v: u32 = cpu.esp.wrapping_add(0x4u32); cpu.esp = v; }
-  { let v: u8 = ((cpu.edx >> 8) as u8) & 0xefu8; cpu.edx = (cpu.edx & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.edx >> 8) as u8) & 0xefu8; Cpu::set_high8(&mut cpu.edx, v); }
   { let v: u32 = cpu.edx; cpu.eax = v; }
   { let v: u32 = cpu.edx; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { cpu.and8(((cpu.eax >> 8) as u8), 0x20u8); }
@@ -19082,7 +19082,7 @@ pub fn f_11091f00(cpu: &mut Cpu) {
   pc = 0x110920c4; continue;
  }
  0x110920c4 => {
-  { let v: u8 = cpu.or8(((cpu.eax >> 8) as u8), 0x10u8); cpu.eax = (cpu.eax & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = cpu.or8(((cpu.eax >> 8) as u8), 0x10u8); Cpu::set_high8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   pc = 0x110920ca; continue;
  }
@@ -19123,7 +19123,7 @@ pub fn f_110920e0(cpu: &mut Cpu) {
   { let v = cpu.ecx; cpu.push(v); }
   { let v = cpu.eax; cpu.push(v); }
   let t = cpu.r32(0x111856b8u32); cpu.push(0x11092107); cpu.call(t);
-  { let v: u8 = cpu.r8(0x74u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x74u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.esp.wrapping_add(0x8u32); cpu.esp = v; }
   { cpu.and8((cpu.eax as u8), 0x80u8); }
   if cpu.zf { pc = 0x11092123; continue; }
@@ -19178,7 +19178,7 @@ pub fn f_11092140(cpu: &mut Cpu) {
   pc = 0x1109217f; continue;
  }
  0x1109217f => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub16((cpu.edx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110921f6; continue; }
   pc = 0x11092188; continue;
@@ -19209,7 +19209,7 @@ pub fn f_11092140(cpu: &mut Cpu) {
   pc = 0x110921e6; continue;
  }
  0x110921b4 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v = cpu.edx; cpu.push(v); }
   { cpu.sub8((cpu.ecx as u8), cpu.r8(0x18u32.wrapping_add(cpu.eax))); }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
@@ -19250,7 +19250,7 @@ pub fn f_11092140(cpu: &mut Cpu) {
   pc = 0x1109222e; continue;
  }
  0x110921f6 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub16((cpu.edx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11092223; continue; }
   pc = 0x110921fe; continue;
@@ -19303,7 +19303,7 @@ pub fn f_11092140(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110922ae; continue; }
   pc = 0x11092259; continue;
@@ -19316,7 +19316,7 @@ pub fn f_11092140(cpu: &mut Cpu) {
   pc = 0x110922ab; continue;
  }
  0x1109226a => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110922b3; continue; }
   pc = 0x11092272; continue;
@@ -19375,7 +19375,7 @@ pub fn f_11092140(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110922f8; continue; }
   pc = 0x110922dd; continue;
@@ -19394,7 +19394,7 @@ pub fn f_11092140(cpu: &mut Cpu) {
   pc = 0x110922f8; continue;
  }
  0x110922f8 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11092312; continue; }
   pc = 0x11092300; continue;
@@ -19995,7 +19995,7 @@ pub fn f_110927e0(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11092b41; continue; }
   pc = 0x11092aed; continue;
@@ -20032,7 +20032,7 @@ pub fn f_110927e0(cpu: &mut Cpu) {
   pc = 0x11092b3e; continue;
  }
  0x11092b2d => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11092b41; continue; }
   pc = 0x11092b35; continue;
@@ -20064,7 +20064,7 @@ pub fn f_110927e0(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11092b91; continue; }
   pc = 0x11092b74; continue;
@@ -20075,7 +20075,7 @@ pub fn f_110927e0(cpu: &mut Cpu) {
   pc = 0x11092b86; continue;
  }
  0x11092b7d => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11092b91; continue; }
   pc = 0x11092b85; continue;
@@ -20091,7 +20091,7 @@ pub fn f_110927e0(cpu: &mut Cpu) {
   pc = 0x11092b91; continue;
  }
  0x11092b91 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = 0xffffffffu32; cpu.w32(0xa4u32.wrapping_add(cpu.esp), v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11092dc4; continue; }
@@ -20347,11 +20347,11 @@ pub fn f_11092de0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x198u32.wrapping_add(cpu.edx)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.eax)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), 0x8u16); }
   if cpu.zf { pc = 0x11092e35; continue; }
   pc = 0x11092e06; continue;
@@ -20634,7 +20634,7 @@ pub fn f_11092e40(cpu: &mut Cpu) {
   { let v: u32 = cpu.edx ^ cpu.edx; cpu.edx = v; }
   { let v: u32 = 0x3dcccccdu32; cpu.w32(0x68u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = 0x35210fb0u32; cpu.w32(0x6cu32.wrapping_add(cpu.esp), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = 0x0u32; cpu.w32(0x44u32.wrapping_add(cpu.esp), v); }
   { cpu.and32(cpu.eax, cpu.eax); }
   { let v: u32 = cpu.edx; cpu.w32(0x64u32.wrapping_add(cpu.esp), v); }
@@ -20935,8 +20935,8 @@ pub fn f_11092e40(cpu: &mut Cpu) {
  }
  0x11093497 => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.eax)); cpu.eax = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.eax)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ebp)); Cpu::set_low8(&mut cpu.ecx, v); }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.ecx as u8)); }
   if cpu.zf { pc = 0x110934b1; continue; }
   pc = 0x110934a7; continue;
@@ -21011,8 +21011,8 @@ pub fn f_11092e40(cpu: &mut Cpu) {
  }
  0x1109357a => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.ecx)); cpu.eax = v; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.eax)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.ebp)); Cpu::set_low8(&mut cpu.ecx, v); }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.ecx as u8)); }
   if !cpu.zf { pc = 0x110935de; continue; }
   pc = 0x1109358a; continue;
@@ -21581,8 +21581,8 @@ pub fn f_110939c0(cpu: &mut Cpu) {
   cpu.push(0x11093a98); f_11037f10(cpu);
   { let v: u32 = cpu.r32(0x8cu32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.ecx; cpu.edx = v; }
-  { let v: u8 = (cpu.edx as u8) & 0x8u8; cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.neg8((cpu.edx as u8)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.edx as u8) & 0x8u8; Cpu::set_low8(&mut cpu.edx, v); }
+  { let v: u8 = cpu.neg8((cpu.edx as u8)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = cpu.sbb32(cpu.edx, cpu.edx); cpu.edx = v; }
   { let v: u32 = cpu.neg32(cpu.edx); cpu.edx = v; }
   { let v: u32 = cpu.inc32(cpu.edx); cpu.edx = v; }
@@ -21684,8 +21684,8 @@ pub fn f_110939c0(cpu: &mut Cpu) {
   cpu.push(0x11093b55); f_11037f10(cpu);
   { let v: u32 = cpu.r32(0x8cu32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.ecx = v; }
-  { let v: u8 = (cpu.ecx as u8) & 0x8u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.neg8((cpu.ecx as u8)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.ecx as u8) & 0x8u8; Cpu::set_low8(&mut cpu.ecx, v); }
+  { let v: u8 = cpu.neg8((cpu.ecx as u8)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.sbb32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
   { let v: u32 = cpu.neg32(cpu.ecx); cpu.ecx = v; }
   { let v: u32 = cpu.inc32(cpu.ecx); cpu.ecx = v; }
@@ -22111,7 +22111,7 @@ pub fn f_11093ec0(cpu: &mut Cpu) {
   { let v = 0xffffffffu32; cpu.push(v); }
   { let v: u32 = cpu.r32(0xa0u32.wrapping_add(cpu.edi)); cpu.esi = v; }
   { cpu.sub32(cpu.r32(0x0u32.wrapping_add(cpu.esi)), cpu.ebx); }
-  { let v: u8 = (cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0xa4u32.wrapping_add(cpu.edi)); cpu.ecx = v; }
   { let v = cpu.eax; cpu.push(v); }
@@ -22347,7 +22347,7 @@ pub fn f_11093ec0(cpu: &mut Cpu) {
   pc = 0x110941e3; continue;
  }
  0x110941e3 => {
-  { let v: u16 = cpu.r16(0x12u32.wrapping_add(cpu.esp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x12u32.wrapping_add(cpu.esp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u8 = 0x0u8; cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
   { cpu.sub16((cpu.eax as u16), (cpu.esi as u16)); }
   { let v: u8 = 0x0u8; cpu.w8(0x15u32.wrapping_add(cpu.esp), v); }
@@ -22361,7 +22361,7 @@ pub fn f_11093ec0(cpu: &mut Cpu) {
   pc = 0x11094212; continue;
  }
  0x11094203 => {
-  { let v: u16 = cpu.r16(0x12u32.wrapping_add(cpu.esp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x12u32.wrapping_add(cpu.esp)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.esi as u16)); }
   if cpu.zf { pc = 0x11094228; continue; }
   pc = 0x1109420d; continue;
@@ -22375,7 +22375,7 @@ pub fn f_11093ec0(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx.wrapping_add(0x78u32); cpu.ecx = v; }
   cpu.push(0x1109421a); f_1100ecc0(cpu);
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
-  { let v: u16 = (cpu.eax as u16) ^ (cpu.eax as u16); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = (cpu.eax as u16) ^ (cpu.eax as u16); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u16 = (cpu.eax as u16); cpu.w16(0x12u32.wrapping_add(cpu.esp), v); }
   pc = 0x11094228; continue;
  }
@@ -23302,7 +23302,7 @@ pub fn f_11094280(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x2u32.wrapping_add(cpu.edi)); cpu.eax = v; }
   { cpu.and32(cpu.edx, cpu.edx); }
-  { let v: u8 = (cpu.zf) as u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.ecx, v); }
   { cpu.and32(cpu.eax, cpu.eax); }
   { let v: u32 = cpu.ecx; cpu.w32(0x10u32.wrapping_add(cpu.esp), v); }
   if !cpu.zf { pc = 0x11094f29; continue; }
@@ -23339,7 +23339,7 @@ pub fn f_11094280(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u32 = 0x78u32.wrapping_add(cpu.esp); cpu.eax = v; }
@@ -23584,7 +23584,7 @@ pub fn f_11094280(cpu: &mut Cpu) {
   pc = 0x110950fb; continue;
  }
  0x110950fb => {
-  { let v: u16 = cpu.r16(0x3eu32.wrapping_add(cpu.esp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x3eu32.wrapping_add(cpu.esp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u8 = 0x0u8; cpu.w8(0x40u32.wrapping_add(cpu.esp), v); }
   { cpu.sub16((cpu.eax as u16), (cpu.edi as u16)); }
   { let v: u8 = 0x0u8; cpu.w8(0x41u32.wrapping_add(cpu.esp), v); }
@@ -23598,7 +23598,7 @@ pub fn f_11094280(cpu: &mut Cpu) {
   pc = 0x1109512a; continue;
  }
  0x1109511b => {
-  { let v: u16 = cpu.r16(0x3eu32.wrapping_add(cpu.esp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x3eu32.wrapping_add(cpu.esp)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.edi as u16)); }
   if cpu.zf { pc = 0x11095140; continue; }
   pc = 0x11095125; continue;
@@ -23612,7 +23612,7 @@ pub fn f_11094280(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx.wrapping_add(0x78u32); cpu.ecx = v; }
   cpu.push(0x11095132); f_1100ecc0(cpu);
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
-  { let v: u16 = (cpu.eax as u16) ^ (cpu.eax as u16); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = (cpu.eax as u16) ^ (cpu.eax as u16); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u16 = (cpu.eax as u16); cpu.w16(0x3eu32.wrapping_add(cpu.esp), v); }
   pc = 0x11095140; continue;
  }
@@ -23937,7 +23937,7 @@ pub fn f_110953f0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.edx)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.edi.wrapping_mul(4))); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.dec32(cpu.eax); cpu.eax = v; }
   if cpu.zf { pc = 0x110954a8; continue; }
   pc = 0x11095478; continue;
@@ -25121,7 +25121,7 @@ pub fn f_110962d0(cpu: &mut Cpu) {
  0x1109633c => {
   { let v = cpu.edi; cpu.push(v); }
   { let v: u8 = cpu.r8(0x4f8b0450u32.wrapping_add(cpu.ecx)) ^ (cpu.ecx as u8); cpu.w8(0x4f8b0450u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = (cpu.eax as u8) ^ 0x89u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) ^ 0x89u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.dec32(cpu.eax); cpu.eax = v; }
   { let v: u8 = cpu.or8(cpu.r8(0x18566415u32.wrapping_add(cpu.ebx)), (cpu.ecx as u8)); cpu.w8(0x18566415u32.wrapping_add(cpu.ebx), v); }
   { let v: u32 = cpu.adc32(cpu.r32(0xffffff8bu32.wrapping_add(cpu.ecx)), cpu.edx); cpu.w32(0xffffff8bu32.wrapping_add(cpu.ecx), v); }
@@ -26116,7 +26116,7 @@ pub fn f_11096890(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0xa4u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); cpu.ebx = (cpu.ebx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.ebx, v); }
   let t = cpu.r32(0x4u32.wrapping_add(cpu.eax)); cpu.push(0x110968e2); cpu.call(t);
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v = cpu.ecx; cpu.push(v); }
@@ -26139,8 +26139,8 @@ pub fn f_11096890(cpu: &mut Cpu) {
   let t = cpu.r32(0xcu32.wrapping_add(cpu.edx)); cpu.push(0x11096905); cpu.call(t);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v = cpu.esi; cpu.push(v); }
-  { let v: u8 = (cpu.eax as u8) & 0xfbu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xfbu8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
@@ -26189,8 +26189,8 @@ pub fn f_11096890(cpu: &mut Cpu) {
   let t = cpu.r32(0xcu32.wrapping_add(cpu.edx)); cpu.push(0x11096976); cpu.call(t);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v = cpu.esi; cpu.push(v); }
-  { let v: u8 = (cpu.eax as u8) & 0xfbu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xfbu8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
@@ -26226,7 +26226,7 @@ pub fn f_11096890(cpu: &mut Cpu) {
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.ecx; cpu.push(v); }
   cpu.push(0x110969d6); f_1114d810(cpu);
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0xa4u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.esp.wrapping_add(0x8u32); cpu.esp = v; }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0xcu32.wrapping_add(cpu.esp), v); }
@@ -26249,7 +26249,7 @@ pub fn f_11096890(cpu: &mut Cpu) {
   { let v = 0x0u32; cpu.push(v); }
   { let v = cpu.ecx; cpu.push(v); }
   cpu.push(0x11096a08); f_1114d810(cpu);
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.esp.wrapping_add(0x8u32); cpu.esp = v; }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0xcu32.wrapping_add(cpu.esp), v); }
   pc = 0x11096a13; continue;
@@ -26258,7 +26258,7 @@ pub fn f_11096890(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edi)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { cpu.and32(cpu.ecx, cpu.ecx); }
-  { let v: u8 = (cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.edi), v); }
   pc = 0x11096a20; continue;
  }
@@ -26358,7 +26358,7 @@ pub fn f_11096890(cpu: &mut Cpu) {
  }
  0x11096afe => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edi)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) & 0xf3u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf3u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.edi), v); }
   pc = 0x11096b06; continue;
  }
@@ -26416,7 +26416,7 @@ pub fn f_11096b20(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x29cu32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0xa4u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u16 = (cpu.eax as u16); cpu.w16(0x14u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   let t = cpu.r32(0x4u32.wrapping_add(cpu.edx)); cpu.push(0x11096b78); cpu.call(t);
@@ -26440,7 +26440,7 @@ pub fn f_11096b20(cpu: &mut Cpu) {
   { let v = cpu.ecx; cpu.push(v); }
   { let v = cpu.edx; cpu.push(v); }
   cpu.push(0x11096ba1); f_1114d810(cpu);
-  { let v: u16 = cpu.r16(0x14u32.wrapping_add(cpu.esp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x14u32.wrapping_add(cpu.esp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = cpu.esp.wrapping_add(0x8u32); cpu.esp = v; }
   { cpu.sub16((cpu.ecx as u16), cpu.r16(0x0u32.wrapping_add(cpu.eax))); }
   if !cpu.zf { pc = 0x11096bb3; continue; }
@@ -26462,7 +26462,7 @@ pub fn f_11096b20(cpu: &mut Cpu) {
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.ecx; cpu.push(v); }
   cpu.push(0x11096bcf); f_1114d810(cpu);
-  { let v: u16 = cpu.r16(0x14u32.wrapping_add(cpu.esp)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x14u32.wrapping_add(cpu.esp)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.esp.wrapping_add(0x8u32); cpu.esp = v; }
   { cpu.sub16((cpu.edx as u16), cpu.r16(0x0u32.wrapping_add(cpu.eax))); }
   if !cpu.zf { pc = 0x11096be1; continue; }
@@ -26484,7 +26484,7 @@ pub fn f_11096b20(cpu: &mut Cpu) {
   { let v = cpu.ecx; cpu.push(v); }
   { let v = cpu.edx; cpu.push(v); }
   cpu.push(0x11096bfd); f_1114d810(cpu);
-  { let v: u16 = cpu.r16(0x14u32.wrapping_add(cpu.esp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x14u32.wrapping_add(cpu.esp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = cpu.esp.wrapping_add(0x8u32); cpu.esp = v; }
   { cpu.sub16((cpu.ecx as u16), cpu.r16(0x0u32.wrapping_add(cpu.eax))); }
   if !cpu.zf { pc = 0x11096c1d; continue; }
@@ -26510,8 +26510,8 @@ pub fn f_11096b20(cpu: &mut Cpu) {
   let t = cpu.r32(0xcu32.wrapping_add(cpu.edx)); cpu.push(0x11096c29); cpu.call(t);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v = cpu.esi; cpu.push(v); }
-  { let v: u8 = (cpu.eax as u8) & 0xfbu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xfbu8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
@@ -26568,7 +26568,7 @@ pub fn f_11096b20(cpu: &mut Cpu) {
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.ecx; cpu.push(v); }
   cpu.push(0x11096cca); f_1114d810(cpu);
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.eax = v; }
   { let v: u32 = cpu.esp.wrapping_add(0x8u32); cpu.esp = v; }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0x10u32.wrapping_add(cpu.esp), v); }
@@ -26647,7 +26647,7 @@ pub fn f_11096d40(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0xa4u32.wrapping_add(cpu.edi)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); cpu.ebx = (cpu.ebx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.ebx, v); }
   let t = cpu.r32(0x4u32.wrapping_add(cpu.eax)); cpu.push(0x11096d78); cpu.call(t);
   { cpu.sub32(cpu.r32(0x0u32.wrapping_add(cpu.eax)), 0x0u32); }
   if !cpu.zf { pc = 0x11096e70; continue; }
@@ -26668,7 +26668,7 @@ pub fn f_11096d40(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0xbcu32.wrapping_add(cpu.edi)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
   { let v: u32 = cpu.edx.wrapping_add(0x78u32); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.esi.wrapping_mul(2))); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.esi.wrapping_mul(2))); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edx)); cpu.ebx = v; }
   { let v: u32 = cpu.ecx; cpu.eax = v; }
   { let v: u32 = cpu.eax & 0xffffu32; cpu.eax = v; }
@@ -26777,7 +26777,7 @@ pub fn f_11096d40(cpu: &mut Cpu) {
   { let v = cpu.ecx; cpu.push(v); }
   cpu.push(0x11096e8c); f_1114d810(cpu);
   { let v: u32 = cpu.r32(0xa4u32.wrapping_add(cpu.edi)); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); cpu.esi = (cpu.esi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.esi, v); }
   { let v: u32 = cpu.esp.wrapping_add(0x8u32); cpu.esp = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v = 0xffffffffu32; cpu.push(v); }
@@ -26788,7 +26788,7 @@ pub fn f_11096d40(cpu: &mut Cpu) {
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.ecx; cpu.push(v); }
   cpu.push(0x11096eae); f_1114d810(cpu);
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.esp.wrapping_add(0x8u32); cpu.esp = v; }
   { cpu.sub16((cpu.ebx as u16), (cpu.esi as u16)); }
   if cpu.zf { pc = 0x11096ec2; continue; }
@@ -26803,7 +26803,7 @@ pub fn f_11096d40(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0xc4u32.wrapping_add(cpu.edi)); cpu.eax = v; }
   { let v: u32 = cpu.edx ^ cpu.edx; cpu.edx = v; }
   { cpu.sub16((cpu.ebx as u16), (cpu.esi as u16)); }
-  { let v: u8 = (cpu.zf) as u8; cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = cpu.ebp ^ cpu.ebp; cpu.ebp = v; }
   { let v: u32 = cpu.edx; cpu.w32(0x14u32.wrapping_add(cpu.esp), v); }
   { cpu.and32(cpu.eax, cpu.eax); }
@@ -26817,7 +26817,7 @@ pub fn f_11096d40(cpu: &mut Cpu) {
  0x11096ee6 => {
   { let v: u32 = cpu.r32(0xbcu32.wrapping_add(cpu.edi)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(2))); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(2))); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = 0x78u32.wrapping_add(cpu.edx); cpu.esi = v; }
   { let v: u32 = cpu.ecx; cpu.eax = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.esi)); cpu.edx = v; }
@@ -26984,7 +26984,7 @@ pub fn f_11097040(cpu: &mut Cpu) {
  }
  0x1109705a => {
   { let v: u32 = cpu.xor32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x1109711cu32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1109711cu32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   pc = cpu.r32(0x11097108u32.wrapping_add(cpu.ecx.wrapping_mul(4))); continue;
  }
  0x11097069 => {
@@ -26994,8 +26994,8 @@ pub fn f_11097040(cpu: &mut Cpu) {
   pc = 0x11097071; continue;
  }
  0x11097071 => {
-  { let v: u8 = ((cpu.eax >> 8) as u8) & 0xefu8; cpu.eax = (cpu.eax & 0xffff00ff) | ((v as u32) << 8); }
-  { let v: u8 = cpu.or8(((cpu.eax >> 8) as u8), 0x20u8); cpu.eax = (cpu.eax & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.eax >> 8) as u8) & 0xefu8; Cpu::set_high8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.or8(((cpu.eax >> 8) as u8), 0x20u8); Cpu::set_high8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   pc = 0x1109707a; continue;
  }
@@ -27103,23 +27103,23 @@ pub fn f_11097108(cpu: &mut Cpu) {
  0x1109711b => {
   { let v: u32 = cpu.adc32(cpu.r32(0x0u32.wrapping_add(cpu.eax)), cpu.eax); cpu.w32(0x0u32.wrapping_add(cpu.eax), v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(1))).wrapping_add(cpu.eax); cpu.w32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(1)), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
   pc = 0x11097124; continue;
  }
  0x11097124 => {
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   {  }
   {  }
   {  }
@@ -27135,21 +27135,21 @@ pub fn f_1109711c(cpu: &mut Cpu) {
  loop { match pc {
  0x1109711c => {
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)).wrapping_add((cpu.eax as u8)); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   {  }
   {  }
   {  }
@@ -27296,7 +27296,7 @@ pub fn f_110971c0(cpu: &mut Cpu) {
   pc = 0x11097273; continue;
  }
  0x11097273 => {
-  { let v: u8 = ((cpu.ecx >> 8) as u8) | 0x10u8; cpu.ecx = (cpu.ecx & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.ecx >> 8) as u8) | 0x10u8; Cpu::set_high8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.ecx; cpu.w32(0x4u32.wrapping_add(cpu.eax), v); }
   pc = 0x11097279; continue;
  }
@@ -27734,8 +27734,8 @@ pub fn f_11097570(cpu: &mut Cpu) {
  0x11097628 => {
   { let v: u32 = cpu.r32(0x8cu32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.ecx; cpu.edx = v; }
-  { let v: u8 = (cpu.edx as u8) & 0x8u8; cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.neg8((cpu.edx as u8)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.edx as u8) & 0x8u8; Cpu::set_low8(&mut cpu.edx, v); }
+  { let v: u8 = cpu.neg8((cpu.edx as u8)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = cpu.sbb32(cpu.edx, cpu.edx); cpu.edx = v; }
   { let v: u32 = cpu.neg32(cpu.edx); cpu.edx = v; }
   { let v: u32 = cpu.inc32(cpu.edx); cpu.edx = v; }
@@ -27835,7 +27835,7 @@ pub fn f_110976a0(cpu: &mut Cpu) {
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.ecx; cpu.push(v); }
   cpu.push(0x110976fc); f_1114d810(cpu);
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.eax = v; }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0x18u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.esp.wrapping_add(0x8u32); cpu.esp = v; }
@@ -27851,9 +27851,9 @@ pub fn f_110976a0(cpu: &mut Cpu) {
   { let v: u32 = cpu.edx ^ cpu.edx; cpu.edx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(4))); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.ebp)); cpu.ebp = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.edx.wrapping_mul(4))); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.edx)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub16((cpu.edx as u16), cpu.r16(0x6u32.wrapping_add(cpu.ebx))); }
   if !cpu.zf { pc = 0x1109775f; continue; }
   pc = 0x1109773e; continue;
@@ -27894,9 +27894,9 @@ pub fn f_110976a0(cpu: &mut Cpu) {
   { let v: u32 = cpu.edx ^ cpu.edx; cpu.edx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(4))); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.ebp)); cpu.ebp = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.edx.wrapping_mul(4))); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.edx)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub16((cpu.edx as u16), cpu.r16(0x6u32.wrapping_add(cpu.ebx))); }
   if !cpu.zf { pc = 0x110977bd; continue; }
   pc = 0x1109779c; continue;
@@ -27954,7 +27954,7 @@ pub fn f_110977d0(cpu: &mut Cpu) {
  }
  0x110977eb => {
   { let v: u32 = cpu.xor32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x11097a94u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x11097a94u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   pc = cpu.r32(0x11097a80u32.wrapping_add(cpu.ecx.wrapping_mul(4))); continue;
  }
  0x110977fa => {
@@ -27995,7 +27995,7 @@ pub fn f_110977d0(cpu: &mut Cpu) {
  0x11097841 => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
-  { let v: u8 = (cpu.eax as u8) & 0xf3u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf3u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
   { let v: u32 = cpu.xor32(cpu.eax, cpu.eax); cpu.eax = v; }
@@ -28007,7 +28007,7 @@ pub fn f_110977d0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x29cu32.wrapping_add(cpu.ecx)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.eax)); cpu.edx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.sub32(cpu.eax, 0x1001u32); cpu.eax = v; }
   if cpu.zf { pc = 0x110978a8; continue; }
   pc = 0x1109786a; continue;
@@ -28059,8 +28059,8 @@ pub fn f_110977d0(cpu: &mut Cpu) {
   let t = cpu.r32(0xcu32.wrapping_add(cpu.edx)); cpu.push(0x110978b9); cpu.call(t);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v = cpu.esi; cpu.push(v); }
-  { let v: u8 = (cpu.eax as u8) & 0xfbu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xfbu8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
@@ -28093,7 +28093,7 @@ pub fn f_110977d0(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x22u32.wrapping_add(cpu.edi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x23u32.wrapping_add(cpu.edi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x24u32.wrapping_add(cpu.edi), v); }
-  { let v: u16 = cpu.r16(0x20u32.wrapping_add(cpu.edi)); cpu.ebp = (cpu.ebp & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x20u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ebp, v); }
   { cpu.sub16((cpu.ebp as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11097a5b; continue; }
   pc = 0x11097918; continue;
@@ -28172,7 +28172,7 @@ pub fn f_110977d0(cpu: &mut Cpu) {
   pc = 0x11097a54; continue;
  }
  0x110979b3 => {
-  { let v: u16 = cpu.r16(0x20u32.wrapping_add(cpu.edi)); cpu.ebp = (cpu.ebp & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x20u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ebp, v); }
   { cpu.sub16((cpu.ebp as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x11097a5b; continue; }
   pc = 0x110979c0; continue;
@@ -28331,24 +28331,24 @@ pub fn f_11097a80(cpu: &mut Cpu) {
  }
  0x11097a94 => {
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)).wrapping_add((cpu.eax as u8)); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); Cpu::set_low8(&mut cpu.eax, v); }
   pc = 0x11097a98; continue;
  }
  0x11097a98 => {
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   {  }
   {  }
   {  }
@@ -28631,14 +28631,14 @@ pub fn f_11097bf0(cpu: &mut Cpu) {
   pc = 0x11097cd1; continue;
  }
  0x11097cd1 => {
-  { let v: u16 = cpu.r16(0x24u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x24u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x20u32.wrapping_add(cpu.esi); cpu.ebx = v; }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x11097d15; continue; }
   pc = 0x11097cdd; continue;
  }
  0x11097cdd => {
-  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.ebx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.ebx)); Cpu::set_low8(&mut cpu.edx, v); }
   { cpu.and8((cpu.edx as u8), (cpu.edx as u8)); }
   if cpu.zf { pc = 0x11097cef; continue; }
   pc = 0x11097ce4; continue;
@@ -28650,7 +28650,7 @@ pub fn f_11097bf0(cpu: &mut Cpu) {
   pc = 0x11097d03; continue;
  }
  0x11097cef => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.ebx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.ebx)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x18u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.ebp; cpu.ecx = v; }
@@ -28994,7 +28994,7 @@ pub fn f_11097bf0(cpu: &mut Cpu) {
   cpu.push(0x11098134); f_11161add(cpu);
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
   { let v: u32 = cpu.eax; cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.esp.wrapping_add(0x4u32); cpu.esp = v; }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   { let v: u32 = cpu.ecx; cpu.w32(0x20u32.wrapping_add(cpu.esp), v); }
@@ -29019,7 +29019,7 @@ pub fn f_11097bf0(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax; cpu.w32(0x14u32.wrapping_add(cpu.ebp), v); }
   { let v: u32 = cpu.eax; cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   pc = 0x11098179; continue;
  }
  0x11098172 => {
@@ -29309,13 +29309,13 @@ pub fn f_11098240(cpu: &mut Cpu) {
   pc = 0x110983be; continue;
  }
  0x110983be => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ebx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x11098426; continue; }
   pc = 0x110983c7; continue;
  }
  0x110983c7 => {
-  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.ebx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.ebx)); Cpu::set_low8(&mut cpu.edx, v); }
   { cpu.and8((cpu.edx as u8), (cpu.edx as u8)); }
   if cpu.zf { pc = 0x110983f8; continue; }
   pc = 0x110983ce; continue;
@@ -29342,7 +29342,7 @@ pub fn f_11098240(cpu: &mut Cpu) {
   pc = 0x1109840d; continue;
  }
  0x110983f8 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.ebx)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.ebx)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0xfffffff4u32.wrapping_add(cpu.ebp), v); }
   { let v: u32 = cpu.r32(0xfffffff4u32.wrapping_add(cpu.ebp)); cpu.edx = v; }
@@ -29917,7 +29917,7 @@ pub fn f_11098910(cpu: &mut Cpu) {
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = cpu.dec32(cpu.edx); cpu.edx = v; }
   { let v: u32 = cpu.edx; cpu.w32(0x46u32.wrapping_add(cpu.ecx), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { cpu.sub16((cpu.eax as u16), (cpu.ebp as u16)); }
   { let v: u32 = 0x78u32.wrapping_add(cpu.ecx); cpu.esi = v; }
@@ -30030,7 +30030,7 @@ pub fn f_11098910(cpu: &mut Cpu) {
  0x11098a20 => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edx)); cpu.eax = v; }
   { let v: u32 = cpu.ebp; cpu.w32(0x2cu32.wrapping_add(cpu.edx), v); }
-  { let v: u8 = cpu.or8((cpu.eax as u8), 0x8u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.or8((cpu.eax as u8), 0x8u8); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.edx), v); }
   pc = 0x11098a29; continue;
  }
@@ -30090,7 +30090,7 @@ pub fn f_11098a40(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax; cpu.w32(0x8u32.wrapping_add(cpu.ebp), v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edi)); cpu.eax = v; }
   { let v = (cpu.r32(0x8u32.wrapping_add(cpu.ebp)) as i32 as f64); cpu.fpush(v); }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.st(0) * cpu.rf32(0xfffffffcu32.wrapping_add(cpu.ebp)); cpu.set_st(0, v); }
   { let v = cpu.st(0) * cpu.rf32(0x111809b8u32); cpu.set_st(0, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.edi), v); }
@@ -30573,7 +30573,7 @@ pub fn f_11098dd0(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(4);  return;
  }
  0x11098e3b => {
-  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.and16((cpu.ecx as u16), (cpu.ecx as u16)); }
   if cpu.zf { pc = 0x11098f8f; continue; }
   pc = 0x11098e48; continue;
@@ -30645,8 +30645,8 @@ pub fn f_11098dd0(cpu: &mut Cpu) {
  }
  0x11098ec0 => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.esi)); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   { cpu.sub8((cpu.edx as u8), (cpu.ecx as u8)); }
   if !cpu.zf { pc = 0x11098f8f; continue; }
   pc = 0x11098ed4; continue;
@@ -30867,7 +30867,7 @@ pub fn f_11098fc0(cpu: &mut Cpu) {
   { let v: u32 = cpu.ebx; cpu.w32(0x72u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.ebx; cpu.w32(0x76u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.ebx; cpu.w32(0x7au32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109909e; continue; }
   pc = 0x1109908b; continue;
@@ -30969,7 +30969,7 @@ pub fn f_11098fc0(cpu: &mut Cpu) {
  0x11099131 => {
   { let v: u32 = cpu.ebx; cpu.w32(0x56u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.ebx; cpu.w32(0x52u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0xffffffffu32; cpu.w32(0x1cu32.wrapping_add(cpu.esp), v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109915b; continue; }
@@ -31222,7 +31222,7 @@ pub fn f_11099170(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x78u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v: u32 = cpu.edx.wrapping_add(0xc8u32); cpu.edx = v; }
   { let v: u32 = cpu.edx; cpu.w32(0x7au32.wrapping_add(cpu.esi), v); }
-  { let v: u8 = cpu.r8(0xeu32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0xeu32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u32 = cpu.esi; cpu.ecx = v; }
   cpu.push(0x11099388); f_11099690(cpu);
@@ -31572,7 +31572,7 @@ pub fn f_11099690(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx; cpu.esi = v; }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = cpu.edi ^ cpu.edi; cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub16((cpu.edx as u16), (cpu.edi as u16)); }
   if cpu.zf { pc = 0x110996cc; continue; }
   pc = 0x110996a3; continue;
@@ -31622,7 +31622,7 @@ pub fn f_11099690(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax; cpu.w32(0x18u32.wrapping_add(cpu.edx), v); }
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
-  { let v: u8 = ((cpu.ecx >> 8) as u8) | 0x80u8; cpu.ecx = (cpu.ecx & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.ecx >> 8) as u8) | 0x80u8; Cpu::set_high8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.ecx; cpu.w32(0x74u32.wrapping_add(cpu.eax), v); }
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = 0x10u32; cpu.w32(0x24u32.wrapping_add(cpu.ecx), v); }
@@ -31767,7 +31767,7 @@ pub fn f_11099870(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.eax)); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.w32(0xcu32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
-  { let v: u8 = ((cpu.ecx >> 8) as u8) | 0x80u8; cpu.ecx = (cpu.ecx & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.ecx >> 8) as u8) | 0x80u8; Cpu::set_high8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.ecx; cpu.w32(0x74u32.wrapping_add(cpu.eax), v); }
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = 0x10u32; cpu.w32(0x24u32.wrapping_add(cpu.eax), v); }
@@ -31777,7 +31777,7 @@ pub fn f_11099870(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.edx = v; }
   { let v: u32 = cpu.esp.wrapping_add(0x4u32); cpu.esp = v; }
   { let v: u32 = 0x42480000u32; cpu.w32(0x34u32.wrapping_add(cpu.edx), v); }
-  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.eax & 0xffffu32; cpu.eax = v; }
   { let v = cpu.eax; cpu.push(v); }
@@ -33175,9 +33175,9 @@ pub fn f_11099d30(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.edx = v; }
   { let v: u16 = 0x2u16; cpu.w16(0xfffffffeu32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(1)), v); }
   { let v: u32 = cpu.r32(0x5au32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(4))); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(4))); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u16 = cpu.dec16((cpu.edx as u16)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.dec16((cpu.edx as u16)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.eax = v; }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0xfffffffcu32.wrapping_add(cpu.eax).wrapping_add(cpu.edi.wrapping_mul(1)), v); }
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.eax = v; }
@@ -33260,9 +33260,9 @@ pub fn f_11099d30(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.edx = v; }
   { let v: u16 = 0x2u16; cpu.w16(0xfffffffeu32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(1)), v); }
   { let v: u32 = cpu.r32(0x5au32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(4))); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(4))); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u16 = cpu.dec16((cpu.edx as u16)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.dec16((cpu.edx as u16)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.inc32(cpu.ebp); cpu.ebp = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.eax = v; }
   { cpu.sub32(cpu.ebp, cpu.ebx); }
@@ -33374,8 +33374,8 @@ pub fn f_11099d30(cpu: &mut Cpu) {
   { let v = cpu.rf32(0x11175160u32) - cpu.st(0); cpu.set_st(0, v); }
   { let v = cpu.st(0); cpu.wf32(0x20u32.wrapping_add(cpu.eax), v); cpu.fpop(); }
   { let v: u32 = cpu.r32(0x5au32.wrapping_add(cpu.esi)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(4))); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
-  { let v: u16 = cpu.dec16((cpu.edx as u16)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(4))); Cpu::set_low16(&mut cpu.edx, v); }
+  { let v: u16 = cpu.dec16((cpu.edx as u16)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0x28u32.wrapping_add(cpu.eax), v); }
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.ebx.wrapping_mul(1)); cpu.edx = v; }
@@ -33443,8 +33443,8 @@ pub fn f_11099d30(cpu: &mut Cpu) {
   { let v = cpu.rf32(0x11175160u32) - cpu.st(0); cpu.set_st(0, v); }
   { let v = cpu.st(0); cpu.wf32(0x1cu32.wrapping_add(cpu.eax), v); cpu.fpop(); }
   { let v: u32 = cpu.r32(0x5au32.wrapping_add(cpu.esi)); cpu.ebp = v; }
-  { let v: u16 = cpu.r16(0xfffffffcu32.wrapping_add(cpu.edx).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.ebp = (cpu.ebp & 0xffff0000) | v as u32; }
-  { let v: u16 = cpu.dec16((cpu.ebp as u16)); cpu.ebp = (cpu.ebp & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xfffffffcu32.wrapping_add(cpu.edx).wrapping_add(cpu.ebp.wrapping_mul(1))); Cpu::set_low16(&mut cpu.ebp, v); }
+  { let v: u16 = cpu.dec16((cpu.ebp as u16)); Cpu::set_low16(&mut cpu.ebp, v); }
   { let v: u32 = cpu.inc32(cpu.edi); cpu.edi = v; }
   { let v: u16 = (cpu.ebp as u16); cpu.w16(0x28u32.wrapping_add(cpu.eax), v); }
   { let v: u32 = cpu.r32(0x44u32.wrapping_add(cpu.esp)); cpu.ebp = v; }
@@ -34299,9 +34299,9 @@ pub fn f_1109a002(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.edx = v; }
   { let v: u16 = 0x2u16; cpu.w16(0xfffffffeu32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(1)), v); }
   { let v: u32 = cpu.r32(0x5au32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(4))); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(4))); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u16 = cpu.dec16((cpu.edx as u16)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.dec16((cpu.edx as u16)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.eax = v; }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0xfffffffcu32.wrapping_add(cpu.eax).wrapping_add(cpu.edi.wrapping_mul(1)), v); }
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.eax = v; }
@@ -34384,9 +34384,9 @@ pub fn f_1109a002(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.edx = v; }
   { let v: u16 = 0x2u16; cpu.w16(0xfffffffeu32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(1)), v); }
   { let v: u32 = cpu.r32(0x5au32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(4))); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(4))); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u16 = cpu.dec16((cpu.edx as u16)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.dec16((cpu.edx as u16)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.inc32(cpu.ebp); cpu.ebp = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.eax = v; }
   { cpu.sub32(cpu.ebp, cpu.ebx); }
@@ -34498,8 +34498,8 @@ pub fn f_1109a002(cpu: &mut Cpu) {
   { let v = cpu.rf32(0x11175160u32) - cpu.st(0); cpu.set_st(0, v); }
   { let v = cpu.st(0); cpu.wf32(0x20u32.wrapping_add(cpu.eax), v); cpu.fpop(); }
   { let v: u32 = cpu.r32(0x5au32.wrapping_add(cpu.esi)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(4))); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
-  { let v: u16 = cpu.dec16((cpu.edx as u16)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(4))); Cpu::set_low16(&mut cpu.edx, v); }
+  { let v: u16 = cpu.dec16((cpu.edx as u16)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0x28u32.wrapping_add(cpu.eax), v); }
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.ebx.wrapping_mul(1)); cpu.edx = v; }
@@ -34567,8 +34567,8 @@ pub fn f_1109a002(cpu: &mut Cpu) {
   { let v = cpu.rf32(0x11175160u32) - cpu.st(0); cpu.set_st(0, v); }
   { let v = cpu.st(0); cpu.wf32(0x1cu32.wrapping_add(cpu.eax), v); cpu.fpop(); }
   { let v: u32 = cpu.r32(0x5au32.wrapping_add(cpu.esi)); cpu.ebp = v; }
-  { let v: u16 = cpu.r16(0xfffffffcu32.wrapping_add(cpu.edx).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.ebp = (cpu.ebp & 0xffff0000) | v as u32; }
-  { let v: u16 = cpu.dec16((cpu.ebp as u16)); cpu.ebp = (cpu.ebp & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xfffffffcu32.wrapping_add(cpu.edx).wrapping_add(cpu.ebp.wrapping_mul(1))); Cpu::set_low16(&mut cpu.ebp, v); }
+  { let v: u16 = cpu.dec16((cpu.ebp as u16)); Cpu::set_low16(&mut cpu.ebp, v); }
   { let v: u32 = cpu.inc32(cpu.edi); cpu.edi = v; }
   { let v: u16 = (cpu.ebp as u16); cpu.w16(0x28u32.wrapping_add(cpu.eax), v); }
   { let v: u32 = cpu.r32(0x44u32.wrapping_add(cpu.esp)); cpu.ebp = v; }
@@ -34861,10 +34861,10 @@ pub fn f_1109abe0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.eax)); cpu.edx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edi = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x234u32.wrapping_add(cpu.ebp)); cpu.ecx = v; }
   { let v = cpu.rf32(0x4u32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(4))); cpu.fpush(v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
@@ -34929,7 +34929,7 @@ pub fn f_1109abe0(cpu: &mut Cpu) {
   pc = 0x1109aca4; continue;
  }
  0x1109aca4 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), 0xcu16); }
   if cpu.zf { pc = 0x1109b10c; continue; }
   pc = 0x1109acb1; continue;
@@ -34940,7 +34940,7 @@ pub fn f_1109abe0(cpu: &mut Cpu) {
   pc = 0x1109acbb; continue;
  }
  0x1109acbb => {
-  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x1109acee; continue; }
   pc = 0x1109acc4; continue;
@@ -35197,7 +35197,7 @@ pub fn f_1109abe0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x7eu32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v = 0xffffffffu32; cpu.push(v); }
   { let v = 0x8u32; cpu.push(v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = cpu.ecx; cpu.w32(0xb4u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0xa4u32.wrapping_add(cpu.eax)); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.ecx = v; }
@@ -35208,7 +35208,7 @@ pub fn f_1109abe0(cpu: &mut Cpu) {
   pc = 0x1109b002; continue;
  }
  0x1109b002 => {
-  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x1109b034; continue; }
   pc = 0x1109b00b; continue;
@@ -35374,10 +35374,10 @@ pub fn f_1109b150(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.eax)); cpu.edx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edi = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v = cpu.rf32(0x4u32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(4))); cpu.fpush(v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v = cpu.st(0) - cpu.rf32(0x4u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.set_st(0, v); }
@@ -35479,9 +35479,9 @@ pub fn f_1109b150(cpu: &mut Cpu) {
   { let v: u32 = 0x3dcccccdu32; cpu.w32(0xe8u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = 0x35210fb0u32; cpu.w32(0xecu32.wrapping_add(cpu.esp), v); }
   { let v: u32 = 0xcu32; cpu.w32(0xe0u32.wrapping_add(cpu.esp), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.edx; cpu.w32(0xe4u32.wrapping_add(cpu.esp), v); }
-  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x40u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub16((cpu.edx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109b361; continue; }
   pc = 0x1109b334; continue;
@@ -36006,7 +36006,7 @@ pub fn f_1109b900(cpu: &mut Cpu) {
  }
  0x1109b915 => {
   { let v: u32 = cpu.xor32(cpu.edx, cpu.edx); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0x1109b974u32.wrapping_add(cpu.eax)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1109b974u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.edx, v); }
   pc = cpu.r32(0x1109b960u32.wrapping_add(cpu.edx.wrapping_mul(4))); continue;
  }
  0x1109b924 => {
@@ -36065,21 +36065,21 @@ pub fn f_1109b960(cpu: &mut Cpu) {
   { let v: u32 = 0xb95b1109u32; cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)) | cpu.edx; cpu.w32(0x0u32.wrapping_add(cpu.ecx), v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)).wrapping_add((cpu.eax as u8)); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   {  }
   {  }
   {  }
@@ -36147,7 +36147,7 @@ pub fn f_1109b9a0(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.edi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.edi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.edi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109ba31; continue; }
   pc = 0x1109ba11; continue;
@@ -36159,7 +36159,7 @@ pub fn f_1109b9a0(cpu: &mut Cpu) {
   pc = 0x1109ba29; continue;
  }
  0x1109ba1d => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109ba36; continue; }
   pc = 0x1109ba25; continue;
@@ -36193,7 +36193,7 @@ pub fn f_1109b9a0(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.ebp), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.ebp), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.ebp), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109ba74; continue; }
   pc = 0x1109ba58; continue;
@@ -36227,7 +36227,7 @@ pub fn f_1109b9a0(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.edi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.edi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.edi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109bab4; continue; }
   pc = 0x1109ba9a; continue;
@@ -36261,7 +36261,7 @@ pub fn f_1109b9a0(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109baf5; continue; }
   pc = 0x1109bada; continue;
@@ -36421,7 +36421,7 @@ pub fn f_1109bba0(cpu: &mut Cpu) {
   pc = 0x1109bc52; continue;
  }
  0x1109bc52 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109bc8d; continue; }
   pc = 0x1109bc5b; continue;
@@ -36438,7 +36438,7 @@ pub fn f_1109bba0(cpu: &mut Cpu) {
   pc = 0x1109bc7d; continue;
  }
  0x1109bc6b => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -36486,7 +36486,7 @@ pub fn f_1109bba0(cpu: &mut Cpu) {
   pc = 0x1109bce3; continue;
  }
  0x1109bce3 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109bd1e; continue; }
   pc = 0x1109bcec; continue;
@@ -36503,7 +36503,7 @@ pub fn f_1109bba0(cpu: &mut Cpu) {
   pc = 0x1109bd0e; continue;
  }
  0x1109bcfc => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -36602,7 +36602,7 @@ pub fn f_1109bba0(cpu: &mut Cpu) {
   pc = 0x1109bdd4; continue;
  }
  0x1109bdd4 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109be0f; continue; }
   pc = 0x1109bddd; continue;
@@ -36619,7 +36619,7 @@ pub fn f_1109bba0(cpu: &mut Cpu) {
   pc = 0x1109bdff; continue;
  }
  0x1109bded => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -36653,7 +36653,7 @@ pub fn f_1109bba0(cpu: &mut Cpu) {
   pc = 0x1109be2a; continue;
  }
  0x1109be2a => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109be65; continue; }
   pc = 0x1109be33; continue;
@@ -36670,7 +36670,7 @@ pub fn f_1109bba0(cpu: &mut Cpu) {
   pc = 0x1109be55; continue;
  }
  0x1109be43 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x10u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -36984,7 +36984,7 @@ pub fn f_1109c150(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.edi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.edi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.edi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109c19a; continue; }
   pc = 0x1109c17e; continue;
@@ -36995,7 +36995,7 @@ pub fn f_1109c150(cpu: &mut Cpu) {
   pc = 0x1109c18f; continue;
  }
  0x1109c186 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109c19f; continue; }
   pc = 0x1109c18e; continue;
@@ -37029,7 +37029,7 @@ pub fn f_1109c150(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109c1e0; continue; }
   pc = 0x1109c1c0; continue;
@@ -37041,7 +37041,7 @@ pub fn f_1109c150(cpu: &mut Cpu) {
   pc = 0x1109c1d8; continue;
  }
  0x1109c1cc => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109c1e5; continue; }
   pc = 0x1109c1d4; continue;
@@ -37074,7 +37074,7 @@ pub fn f_1109c150(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109c21e; continue; }
   pc = 0x1109c203; continue;
@@ -37093,7 +37093,7 @@ pub fn f_1109c150(cpu: &mut Cpu) {
   pc = 0x1109c21e; continue;
  }
  0x1109c21e => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109c237; continue; }
   pc = 0x1109c226; continue;
@@ -37121,7 +37121,7 @@ pub fn f_1109c150(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.edi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.edi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.edi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109c275; continue; }
   pc = 0x1109c25a; continue;
@@ -37140,7 +37140,7 @@ pub fn f_1109c150(cpu: &mut Cpu) {
   pc = 0x1109c275; continue;
  }
  0x1109c275 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109c28f; continue; }
   pc = 0x1109c27d; continue;
@@ -37767,7 +37767,7 @@ pub fn f_1109c890(cpu: &mut Cpu) {
   pc = 0x1109c947; continue;
  }
  0x1109c947 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109c987; continue; }
   pc = 0x1109c950; continue;
@@ -37784,7 +37784,7 @@ pub fn f_1109c890(cpu: &mut Cpu) {
   pc = 0x1109c972; continue;
  }
  0x1109c960 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.ebp)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -37832,8 +37832,8 @@ pub fn f_1109c890(cpu: &mut Cpu) {
  }
  0x1109c9b9 => {
   { let v: u32 = cpu.r32(0x5eu32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1cu32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.r8(0xd4u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.ecx as u8)); }
   if !cpu.zf { pc = 0x1109ca76; continue; }
   pc = 0x1109c9cd; continue;
@@ -37905,7 +37905,7 @@ pub fn f_1109c890(cpu: &mut Cpu) {
   pc = 0x1109ca8e; continue;
  }
  0x1109ca8e => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109cae5; continue; }
   pc = 0x1109ca97; continue;
@@ -37922,7 +37922,7 @@ pub fn f_1109c890(cpu: &mut Cpu) {
   pc = 0x1109cab9; continue;
  }
  0x1109caa7 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -37967,7 +37967,7 @@ pub fn f_1109c890(cpu: &mut Cpu) {
   pc = 0x1109cb00; continue;
  }
  0x1109cb00 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109cb3b; continue; }
   pc = 0x1109cb09; continue;
@@ -37984,7 +37984,7 @@ pub fn f_1109c890(cpu: &mut Cpu) {
   pc = 0x1109cb2b; continue;
  }
  0x1109cb19 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -38045,7 +38045,7 @@ pub fn f_1109c890(cpu: &mut Cpu) {
   pc = 0x1109cb91; continue;
  }
  0x1109cb91 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109cbcc; continue; }
   pc = 0x1109cb9a; continue;
@@ -38062,7 +38062,7 @@ pub fn f_1109c890(cpu: &mut Cpu) {
   pc = 0x1109cbbc; continue;
  }
  0x1109cbaa => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -38096,7 +38096,7 @@ pub fn f_1109c890(cpu: &mut Cpu) {
   pc = 0x1109cbe7; continue;
  }
  0x1109cbe7 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109cc22; continue; }
   pc = 0x1109cbf0; continue;
@@ -38113,7 +38113,7 @@ pub fn f_1109c890(cpu: &mut Cpu) {
   pc = 0x1109cc12; continue;
  }
  0x1109cc00 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -38305,7 +38305,7 @@ pub fn f_1109cd00(cpu: &mut Cpu) {
   pc = 0x1109cd70; continue;
  }
  0x1109cd70 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x1109ce02; continue; }
   pc = 0x1109cd7d; continue;
@@ -38343,7 +38343,7 @@ pub fn f_1109cd00(cpu: &mut Cpu) {
   pc = 0x1109cde5; continue;
  }
  0x1109cdb3 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v = cpu.edx; cpu.push(v); }
   { cpu.sub8((cpu.ecx as u8), cpu.r8(0x18u32.wrapping_add(cpu.eax))); }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
@@ -38392,7 +38392,7 @@ pub fn f_1109cd00(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(4);  return;
  }
  0x1109ce02 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x1109ce40; continue; }
   pc = 0x1109ce0a; continue;
@@ -38611,7 +38611,7 @@ pub fn f_1109ce70(cpu: &mut Cpu) {
   let t = cpu.r32(0x4u32.wrapping_add(cpu.edx)); cpu.push(0x1109d036); cpu.call(t);
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.eax)); cpu.eax = v; }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = cpu.eax; cpu.w32(0xffffff88u32.wrapping_add(cpu.ebp), v); }
   { let v: u32 = cpu.r32(0xffffffecu32.wrapping_add(cpu.ebp)); cpu.eax = v; }
   { let v: u32 = cpu.ecx; cpu.w32(0xffffff8cu32.wrapping_add(cpu.ebp), v); }
@@ -38874,7 +38874,7 @@ pub fn f_1109d260(cpu: &mut Cpu) {
  }
  0x1109d27a => {
   { let v: u32 = cpu.xor32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x1109d398u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1109d398u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   pc = cpu.r32(0x1109d380u32.wrapping_add(cpu.ecx.wrapping_mul(4))); continue;
  }
  0x1109d289 => {
@@ -38895,7 +38895,7 @@ pub fn f_1109d260(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x29cu32.wrapping_add(cpu.edx)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), 0x1007u16); }
   if cpu.zf { pc = 0x1109d2d4; continue; }
   pc = 0x1109d2b8; continue;
@@ -38923,7 +38923,7 @@ pub fn f_1109d260(cpu: &mut Cpu) {
   { let v: u32 = 0x0u32; cpu.w32(0x3cu32.wrapping_add(cpu.esi), v); }
   { let v: u32 = 0x0u32; cpu.w32(0x38u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edi)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) | 0x1u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x1u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.edi), v); }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { let v: u32 = cpu.xor32(cpu.eax, cpu.eax); cpu.eax = v; }
@@ -39112,11 +39112,11 @@ pub fn f_1109d3e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.eax)); cpu.esi = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.esi).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v = cpu.rf32(0x0u32.wrapping_add(cpu.esi).wrapping_add(cpu.edx.wrapping_mul(4))); cpu.fpush(v); }
   { let v = cpu.st(0) - cpu.rf32(0x0u32.wrapping_add(cpu.ecx)); cpu.set_st(0, v); }
@@ -39175,7 +39175,7 @@ pub fn f_1109d3e0(cpu: &mut Cpu) {
   { cpu.movs(1, true); }
   { let v: u32 = cpu.r32(0x48u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
-  { let v: u8 = ((cpu.ecx >> 8) as u8) | 0x80u8; cpu.ecx = (cpu.ecx & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.ecx >> 8) as u8) | 0x80u8; Cpu::set_high8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.ecx; cpu.w32(0x74u32.wrapping_add(cpu.eax), v); }
   { let v: u32 = cpu.r32(0x48u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x44u32.wrapping_add(cpu.ebx)); cpu.ecx = v; }
@@ -39254,7 +39254,7 @@ pub fn f_1109d580(cpu: &mut Cpu) {
   cpu.push(0x1109d5b5); f_1109d8d0(cpu);
   { let v: u32 = cpu.r32(0x48u32.wrapping_add(cpu.esi)); cpu.esi = v; }
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = cpu.or8(((cpu.eax >> 8) as u8), 0x80u8); cpu.eax = (cpu.eax & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = cpu.or8(((cpu.eax >> 8) as u8), 0x80u8); Cpu::set_high8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x74u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
   cpu.esp = cpu.esp.wrapping_add(8);  return;
@@ -39785,7 +39785,7 @@ pub fn f_1109d9b0(cpu: &mut Cpu) {
   pc = 0x1109dab9; continue;
  }
  0x1109dab9 => {
-  { let v: u8 = (cpu.eax as u8) | 0x2u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x2u8; Cpu::set_low8(&mut cpu.eax, v); }
   pc = 0x1109dabb; continue;
  }
  0x1109dabb => {
@@ -39876,10 +39876,10 @@ pub fn f_1109d9b0(cpu: &mut Cpu) {
  }
  0x1109dba4 => {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.eax = v; }
-  { let v: u8 = cpu.r8(0x2au32.wrapping_add(cpu.eax).wrapping_add(cpu.edx.wrapping_mul(1))); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2au32.wrapping_add(cpu.eax).wrapping_add(cpu.edx.wrapping_mul(1))); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = 0x18u32.wrapping_add(cpu.edx); cpu.eax = v; }
-  { let v: u8 = (cpu.ecx as u8) & 0x4u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.neg8((cpu.ecx as u8)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.ecx as u8) & 0x4u8; Cpu::set_low8(&mut cpu.ecx, v); }
+  { let v: u8 = cpu.neg8((cpu.ecx as u8)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.sbb32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
   { let v: u32 = cpu.neg32(cpu.ecx); cpu.ecx = v; }
   { let v: u32 = cpu.ecx.wrapping_add(0x3u32); cpu.ecx = v; }
@@ -39895,7 +39895,7 @@ pub fn f_1109d9b0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.ebp)); cpu.ebp = v; }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { let v: u32 = cpu.eax.wrapping_add(0x4u32); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0xfffffffeu32.wrapping_add(cpu.edi).wrapping_add(cpu.edx.wrapping_mul(1))); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xfffffffeu32.wrapping_add(cpu.edi).wrapping_add(cpu.edx.wrapping_mul(1))); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.ecx.wrapping_mul(2)); cpu.ecx = v; }
   { let v = cpu.rf32(0x8u32.wrapping_add(cpu.ebx).wrapping_add(cpu.ecx.wrapping_mul(8))); cpu.fpush(v); }
   { let v = cpu.st(0) + cpu.rf32(0xffffffecu32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.set_st(0, v); }
@@ -39907,7 +39907,7 @@ pub fn f_1109d9b0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.ecx)); cpu.edi = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.ebp)); cpu.ebp = v; }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0xfffffffeu32.wrapping_add(cpu.edi).wrapping_add(cpu.edx.wrapping_mul(1))); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xfffffffeu32.wrapping_add(cpu.edi).wrapping_add(cpu.edx.wrapping_mul(1))); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.ecx.wrapping_mul(2)); cpu.ecx = v; }
   { let v = cpu.rf32(0xcu32.wrapping_add(cpu.ebx).wrapping_add(cpu.ecx.wrapping_mul(8))); cpu.fpush(v); }
   { let v = cpu.st(0) + cpu.rf32(0xfffffffcu32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.set_st(0, v); }
@@ -40035,7 +40035,7 @@ pub fn f_1109d9b0(cpu: &mut Cpu) {
   pc = 0x1109dcf8; continue;
  }
  0x1109dcf8 => {
-  { let v: u8 = (cpu.eax as u8) | 0x4u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x4u8; Cpu::set_low8(&mut cpu.eax, v); }
   pc = 0x1109dcfa; continue;
  }
  0x1109dcfa => {
@@ -40529,7 +40529,7 @@ pub fn f_1109e270(cpu: &mut Cpu) {
  }
  0x1109e285 => {
   { let v: u32 = cpu.xor32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x1109eb40u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1109eb40u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   pc = cpu.r32(0x1109eb2cu32.wrapping_add(cpu.ecx.wrapping_mul(4))); continue;
  }
  0x1109e294 => {
@@ -40573,7 +40573,7 @@ pub fn f_1109e270(cpu: &mut Cpu) {
   { let v: u32 = 0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.edi.wrapping_mul(1)); cpu.esi = v; }
   { let v: u32 = cpu.eax.wrapping_add(cpu.esi); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x10u32.wrapping_add(cpu.esp), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x1109e32a; continue; }
   pc = 0x1109e2ef; continue;
@@ -40719,8 +40719,8 @@ pub fn f_1109e270(cpu: &mut Cpu) {
   pc = 0x1109e413; continue;
  }
  0x1109e413 => {
-  { let v: u8 = (cpu.eax as u8) & 0xfbu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xfbu8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   pc = 0x1109e41a; continue;
  }
@@ -40733,8 +40733,8 @@ pub fn f_1109e270(cpu: &mut Cpu) {
   pc = 0x1109e427; continue;
  }
  0x1109e427 => {
-  { let v: u8 = (cpu.eax as u8) & 0xefu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8) | 0x20u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xefu8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8) | 0x20u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   pc = 0x1109e42e; continue;
  }
@@ -41097,8 +41097,8 @@ pub fn f_1109e270(cpu: &mut Cpu) {
   let t = cpu.r32(0xcu32.wrapping_add(cpu.edx)); cpu.push(0x1109e79f); cpu.call(t);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v = cpu.esi; cpu.push(v); }
-  { let v: u8 = (cpu.eax as u8) & 0xf7u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8) | 0x4u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf7u8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8) | 0x4u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
@@ -41122,9 +41122,9 @@ pub fn f_1109e270(cpu: &mut Cpu) {
   pc = 0x1109e7d2; continue;
  }
  0x1109e7d2 => {
-  { let v: u8 = (cpu.eax as u8) & 0xf7u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf7u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.esi; cpu.push(v); }
-  { let v: u8 = (cpu.eax as u8) | 0x4u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x4u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
@@ -41138,7 +41138,7 @@ pub fn f_1109e270(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(4);  return;
  }
  0x1109e7ef => {
-  { let v: u8 = (cpu.eax as u8) & 0xf3u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf3u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.esi; cpu.push(v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
@@ -41170,9 +41170,9 @@ pub fn f_1109e270(cpu: &mut Cpu) {
   pc = 0x1109e82a; continue;
  }
  0x1109e82a => {
-  { let v: u8 = (cpu.eax as u8) & 0xf7u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf7u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.esi; cpu.push(v); }
-  { let v: u8 = (cpu.eax as u8) | 0x4u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x4u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
@@ -41197,7 +41197,7 @@ pub fn f_1109e270(cpu: &mut Cpu) {
   pc = 0x1109e856; continue;
  }
  0x1109e856 => {
-  { let v: u8 = (cpu.eax as u8) & 0xf3u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf3u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = 0x0u32; cpu.w32(0x8u32.wrapping_add(cpu.edi), v); }
   pc = 0x1109e862; continue;
@@ -41326,7 +41326,7 @@ pub fn f_1109e270(cpu: &mut Cpu) {
  }
  0x1109e97d => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) & 0xf3u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf3u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.ebx), v); }
   pc = 0x1109e9a7; continue;
  }
@@ -41388,13 +41388,13 @@ pub fn f_1109e270(cpu: &mut Cpu) {
   pc = 0x1109e9f2; continue;
  }
  0x1109e9f2 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edi, v); }
   { cpu.and16((cpu.edi as u16), (cpu.edi as u16)); }
   if cpu.zf { pc = 0x1109ea4e; continue; }
   pc = 0x1109e9fb; continue;
  }
  0x1109e9fb => {
-  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.and8((cpu.eax as u8), (cpu.eax as u8)); }
   if cpu.zf { pc = 0x1109ea28; continue; }
   pc = 0x1109ea02; continue;
@@ -41420,7 +41420,7 @@ pub fn f_1109e270(cpu: &mut Cpu) {
   pc = 0x1109ea3c; continue;
  }
  0x1109ea28 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x68u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x68u32.wrapping_add(cpu.esp)); cpu.edx = v; }
@@ -41447,7 +41447,7 @@ pub fn f_1109e270(cpu: &mut Cpu) {
   pc = 0x1109ea57; continue;
  }
  0x1109ea57 => {
-  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x1109ea74; continue; }
   pc = 0x1109ea60; continue;
@@ -41467,7 +41467,7 @@ pub fn f_1109e270(cpu: &mut Cpu) {
  }
  0x1109ea78 => {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   { let v: u32 = 0x78u32.wrapping_add(cpu.ecx); cpu.esi = v; }
   if cpu.zf { pc = 0x1109ea95; continue; }
@@ -41592,27 +41592,27 @@ pub fn f_1109eb2c(cpu: &mut Cpu) {
  0x1109eb37 => {
   { let v: u32 = cpu.adc32(cpu.r32(0xffffffe7u32.wrapping_add(cpu.edi)), cpu.eax); cpu.w32(0xffffffe7u32.wrapping_add(cpu.edi), v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)) | cpu.edx; cpu.w32(0x0u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = ((cpu.ecx >> 8) as u8) & (cpu.ebx as u8); cpu.ecx = (cpu.ecx & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.ecx >> 8) as u8) & (cpu.ebx as u8); Cpu::set_high8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)) | cpu.edx; cpu.w32(0x0u32.wrapping_add(cpu.ecx), v); }
   pc = 0x1109eb40; continue;
  }
  0x1109eb40 => {
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)).wrapping_add((cpu.eax as u8)); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   { let a = cpu.ebx; let b = cpu.eax; { let v: u32 = b; cpu.ebx = v; } { let v: u32 = a; cpu.eax = v; } }
   cpu.unimplemented(0x1109eb61, "Out");
   { let v: u32 = cpu.adc32(cpu.r32(0xffffffe7u32.wrapping_add(cpu.esi)), cpu.edi); cpu.w32(0xffffffe7u32.wrapping_add(cpu.esi), v); }
@@ -41661,7 +41661,7 @@ pub fn f_1109eb80(cpu: &mut Cpu) {
  }
  0x1109ebb5 => {
   { let v: u32 = cpu.r32(0x5cu32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(2))); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(2))); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(2)); cpu.eax = v; }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   { let v: u32 = cpu.eax; cpu.w32(0x10u32.wrapping_add(cpu.esp), v); }
@@ -41726,7 +41726,7 @@ pub fn f_1109eb80(cpu: &mut Cpu) {
  }
  0x1109ec27 => {
   { let v: u32 = cpu.r32(0x5cu32.wrapping_add(cpu.esi)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(2))); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(2))); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.ebp = v; }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109ec7c; continue; }
@@ -41803,7 +41803,7 @@ pub fn f_1109eb80(cpu: &mut Cpu) {
   { let v: u32 = cpu.ebx; cpu.w32(0x5cu32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.ebx; cpu.w32(0x60u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.ebx; cpu.w32(0x64u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x20u32.wrapping_add(cpu.esp), v); }
   if cpu.zf { pc = 0x1109ed11; continue; }
@@ -41863,7 +41863,7 @@ pub fn f_1109eb80(cpu: &mut Cpu) {
  }
  0x1109ed1f => {
   { let v: u32 = cpu.r32(0x5cu32.wrapping_add(cpu.esi)); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.ebp.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.ebp.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.ebp.wrapping_mul(2)); cpu.edi = v; }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109ed40; continue; }
@@ -42364,14 +42364,14 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(4))); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edx)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub32(cpu.ecx, 0x8u32); }
   if !cpu.zf { pc = 0x1109f8b5; continue; }
   pc = 0x1109f33d; continue;
  }
  0x1109f33d => {
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.edx)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub32(cpu.ecx, 0x3au32); }
   if cpu.zf { pc = 0x1109f7ea; continue; }
   pc = 0x1109f34c; continue;
@@ -42382,7 +42382,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   pc = 0x1109f355; continue;
  }
  0x1109f355 => {
-  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109f399; continue; }
   pc = 0x1109f35e; continue;
@@ -42400,7 +42400,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   pc = 0x1109f37c; continue;
  }
  0x1109f37c => {
-  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v = cpu.eax; cpu.push(v); }
   cpu.push(0x1109f38a); f_1100ecc0(cpu);
@@ -42453,7 +42453,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { cpu.sub32(cpu.esi, cpu.ebx); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = 0xbu32; cpu.w32(0x120u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = 0x80u32.wrapping_add(cpu.esp); cpu.eax = v; }
@@ -42549,7 +42549,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x9cu32.wrapping_add(cpu.esp)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0xa0u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v: u32 = cpu.edx; cpu.w32(0xdcu32.wrapping_add(cpu.esp), v); }
-  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.eax; cpu.w32(0xc4u32.wrapping_add(cpu.esp), v); }
   { cpu.sub16((cpu.edx as u16), (cpu.ebx as u16)); }
   { let v: u32 = cpu.ecx; cpu.w32(0xd0u32.wrapping_add(cpu.esp), v); }
@@ -42620,7 +42620,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { cpu.sub32(cpu.esi, cpu.ebx); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u32 = cpu.r32(0x12cu32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -42680,7 +42680,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   pc = 0x1109fc8f; continue;
  }
  0x1109f7ea => {
-  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub16((cpu.edx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109f822; continue; }
   pc = 0x1109f7f3; continue;
@@ -42698,7 +42698,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   pc = 0x1109f80e; continue;
  }
  0x1109f80e => {
-  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v = cpu.eax; cpu.push(v); }
   cpu.push(0x1109f818); f_1100ecc0(cpu);
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -42730,7 +42730,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { cpu.sub32(cpu.esi, cpu.ebx); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.ebx; cpu.w32(0x120u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = 0xbcu32.wrapping_add(cpu.esp); cpu.eax = v; }
@@ -42747,7 +42747,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
  }
  0x1109f8b5 => {
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.edx)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = cpu.dec32(cpu.ecx); cpu.ecx = v; }
   { cpu.sub32(cpu.ecx, 0x94u32); }
   if (!cpu.cf && !cpu.zf) { pc = 0x1109fc74; continue; }
@@ -42755,7 +42755,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
  }
  0x1109f8c8 => {
   { let v: u32 = cpu.xor32(cpu.edx, cpu.edx); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0x1109fd04u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x1109fd04u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
   pc = cpu.r32(0x1109fce0u32.wrapping_add(cpu.edx.wrapping_mul(4))); continue;
  }
  0x1109f8d7 => {
@@ -42779,7 +42779,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { cpu.sub32(cpu.esi, cpu.ebx); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = 0x54u32.wrapping_add(cpu.esp); cpu.eax = v; }
@@ -42803,7 +42803,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx; cpu.w32(0x56u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { cpu.sub32(cpu.esi, cpu.ebx); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.ecx, v); }
   { let v = cpu.ecx; cpu.push(v); }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = 0x54u32.wrapping_add(cpu.esp); cpu.ecx = v; }
@@ -42829,7 +42829,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { cpu.sub32(cpu.esi, cpu.ebx); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = 0x54u32.wrapping_add(cpu.esp); cpu.eax = v; }
@@ -42858,7 +42858,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx; cpu.w32(0x54u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.edx; cpu.w32(0x58u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.edi; cpu.push(v); }
@@ -42891,7 +42891,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { cpu.sub32(cpu.esi, cpu.ebx); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = 0x12u32; cpu.w32(0x120u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = 0x54u32.wrapping_add(cpu.esp); cpu.eax = v; }
@@ -42929,7 +42929,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { cpu.sub32(cpu.esi, cpu.ebx); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = 0x15u32; cpu.w32(0x120u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = 0x54u32.wrapping_add(cpu.esp); cpu.eax = v; }
@@ -42958,7 +42958,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { cpu.sub32(cpu.esi, cpu.ebx); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = 0x17u32; cpu.w32(0x120u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = 0x1cu32.wrapping_add(cpu.esp); cpu.eax = v; }
@@ -42974,7 +42974,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   pc = 0x1109fc8f; continue;
  }
  0x1109fbc8 => {
-  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109fc0c; continue; }
   pc = 0x1109fbd1; continue;
@@ -42992,7 +42992,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   pc = 0x1109fbef; continue;
  }
  0x1109fbef => {
-  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x68u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v = cpu.eax; cpu.push(v); }
   cpu.push(0x1109fbfd); f_1100ecc0(cpu);
@@ -43021,7 +43021,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { cpu.sub32(cpu.esi, cpu.ebx); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = 0x18u32; cpu.w32(0x120u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v = cpu.edi; cpu.push(v); }
   { let v: u32 = 0xf0u32.wrapping_add(cpu.esp); cpu.eax = v; }
@@ -43041,7 +43041,7 @@ pub fn f_1109ed90(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.eax)); cpu.edx = v; }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { cpu.sub32(cpu.esi, cpu.ebx); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.ecx, v); }
   { let v = cpu.ecx; cpu.push(v); }
   { let v = cpu.edi; cpu.push(v); }
   { let v = cpu.ebx; cpu.push(v); }
@@ -43127,7 +43127,7 @@ pub fn f_1109fd04(cpu: &mut Cpu) {
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.eax)) | (cpu.ecx as u8); cpu.w8(0x0u32.wrapping_add(cpu.eax), v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.eax)) | (cpu.ecx as u8); cpu.w8(0x0u32.wrapping_add(cpu.eax), v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.eax)) | (cpu.ecx as u8); cpu.w8(0x0u32.wrapping_add(cpu.eax), v); }
-  { let v: u8 = (cpu.ecx as u8).wrapping_add(cpu.r8(0x0u32.wrapping_add(cpu.eax))); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.ecx as u8).wrapping_add(cpu.r8(0x0u32.wrapping_add(cpu.eax))); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ebx)) | (cpu.eax as u8); cpu.w8(0x0u32.wrapping_add(cpu.ebx), v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.eax)) | (cpu.ecx as u8); cpu.w8(0x0u32.wrapping_add(cpu.eax), v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.eax)) | (cpu.ecx as u8); cpu.w8(0x0u32.wrapping_add(cpu.eax), v); }
@@ -43138,7 +43138,7 @@ pub fn f_1109fd04(cpu: &mut Cpu) {
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.eax)) | (cpu.ecx as u8); cpu.w8(0x0u32.wrapping_add(cpu.eax), v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.eax)) | (cpu.ecx as u8); cpu.w8(0x0u32.wrapping_add(cpu.eax), v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.eax)) | (cpu.ecx as u8); cpu.w8(0x0u32.wrapping_add(cpu.eax), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x8u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x8u8); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.eax)) | (cpu.ecx as u8); cpu.w8(0x0u32.wrapping_add(cpu.eax), v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.eax)) | (cpu.ecx as u8); cpu.w8(0x0u32.wrapping_add(cpu.eax), v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.eax)) | (cpu.ecx as u8); cpu.w8(0x0u32.wrapping_add(cpu.eax), v); }
@@ -43282,7 +43282,7 @@ pub fn f_1109fda0(cpu: &mut Cpu) {
   pc = 0x1109fe58; continue;
  }
  0x1109fe58 => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109fe86; continue; }
   pc = 0x1109fe61; continue;
@@ -43296,7 +43296,7 @@ pub fn f_1109fda0(cpu: &mut Cpu) {
   pc = 0x1109fe6b; continue;
  }
  0x1109fe6b => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109fe86; continue; }
   pc = 0x1109fe74; continue;
@@ -43332,24 +43332,24 @@ pub fn f_1109fda0(cpu: &mut Cpu) {
   { let v: u8 = (cpu.eax as u8); cpu.w8(0xbu32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edi)); cpu.edx = v; }
   { cpu.and8(((cpu.edx >> 8) as u8), 0x6u8); }
-  { let v: u8 = (cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.sub8((cpu.eax as u8), (cpu.ebx as u8)); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0xau32.wrapping_add(cpu.esi), v); }
   if cpu.zf { pc = 0x1109fed2; continue; }
   pc = 0x1109fec5; continue;
  }
  0x1109fec5 => {
-  { let v: u16 = cpu.r16(0xcau32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xcau32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u16 = (cpu.ecx as u16); cpu.w16(0xcu32.wrapping_add(cpu.esi), v); }
   pc = 0x1109fe93; continue;
  }
  0x1109fed2 => {
-  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0xcu32.wrapping_add(cpu.esi), v); }
   pc = 0x1109fe93; continue;
  }
  0x1109fedf => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109fefa; continue; }
   pc = 0x1109fee8; continue;
@@ -43365,7 +43365,7 @@ pub fn f_1109fda0(cpu: &mut Cpu) {
  0x1109fefa => {
   { let v = cpu.ebp; cpu.push(v); }
   { let v: u32 = 0x78u32.wrapping_add(cpu.eax); cpu.ebp = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109ff12; continue; }
   pc = 0x1109ff0a; continue;
@@ -43426,7 +43426,7 @@ pub fn f_1109ff50(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.edi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.edi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.edi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109ff97; continue; }
   pc = 0x1109ff7d; continue;
@@ -43459,7 +43459,7 @@ pub fn f_1109ff50(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0xau32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0xbu32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0xcu32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109ffdd; continue; }
   pc = 0x1109ffbb; continue;
@@ -43471,7 +43471,7 @@ pub fn f_1109ff50(cpu: &mut Cpu) {
   pc = 0x1109ffd4; continue;
  }
  0x1109ffc7 => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x1109ffe2; continue; }
   pc = 0x1109ffd0; continue;
@@ -43504,7 +43504,7 @@ pub fn f_1109ff50(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0xau32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0xbu32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0xcu32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a0023; continue; }
   pc = 0x110a0001; continue;
@@ -43516,7 +43516,7 @@ pub fn f_1109ff50(cpu: &mut Cpu) {
   pc = 0x110a001a; continue;
  }
  0x110a000d => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a0028; continue; }
   pc = 0x110a0016; continue;
@@ -43536,7 +43536,7 @@ pub fn f_1109ff50(cpu: &mut Cpu) {
   pc = 0x110a0028; continue;
  }
  0x110a0028 => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a0043; continue; }
   pc = 0x110a0031; continue;
@@ -43563,7 +43563,7 @@ pub fn f_1109ff50(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.edi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.edi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.edi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a007d; continue; }
   pc = 0x110a0061; continue;
@@ -43574,7 +43574,7 @@ pub fn f_1109ff50(cpu: &mut Cpu) {
   pc = 0x110a0072; continue;
  }
  0x110a0069 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a0082; continue; }
   pc = 0x110a0071; continue;
@@ -43612,7 +43612,7 @@ pub fn f_1109ff50(cpu: &mut Cpu) {
  0x110a0098 => {
   { let v: u32 = cpu.edi; cpu.ecx = v; }
   cpu.push(0x110a009f); f_1101cf50(cpu);
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a00b9; continue; }
   pc = 0x110a00a7; continue;
@@ -43704,7 +43704,7 @@ pub fn f_110a0690(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x32u32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x33u32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x34u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x30u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x30u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a0785; continue; }
   pc = 0x110a072f; continue;
@@ -43741,7 +43741,7 @@ pub fn f_110a0690(cpu: &mut Cpu) {
   pc = 0x110a0781; continue;
  }
  0x110a076f => {
-  { let v: u16 = cpu.r16(0x30u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x30u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a0785; continue; }
   pc = 0x110a0778; continue;
@@ -43772,7 +43772,7 @@ pub fn f_110a0690(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x32u32.wrapping_add(cpu.esi), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x33u32.wrapping_add(cpu.esi), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x34u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x30u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x30u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a07d1; continue; }
   pc = 0x110a07b2; continue;
@@ -43783,7 +43783,7 @@ pub fn f_110a0690(cpu: &mut Cpu) {
   pc = 0x110a07c5; continue;
  }
  0x110a07bb => {
-  { let v: u16 = cpu.r16(0x30u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x30u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a07d1; continue; }
   pc = 0x110a07c4; continue;
@@ -43799,7 +43799,7 @@ pub fn f_110a0690(cpu: &mut Cpu) {
   pc = 0x110a07d1; continue;
  }
  0x110a07d1 => {
-  { let v: u16 = cpu.r16(0x30u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x30u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a0821; continue; }
   pc = 0x110a07da; continue;
@@ -44100,7 +44100,7 @@ pub fn f_110a0b60(cpu: &mut Cpu) {
  }
  0x110a0b7a => {
   { let v: u32 = cpu.xor32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x110a0c5cu32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x110a0c5cu32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   pc = cpu.r32(0x110a0c48u32.wrapping_add(cpu.ecx.wrapping_mul(4))); continue;
  }
  0x110a0b89 => {
@@ -44169,7 +44169,7 @@ pub fn f_110a0b60(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x29cu32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.sub32(cpu.eax, 0x1001u32); cpu.eax = v; }
   if cpu.zf { pc = 0x110a0c39; continue; }
   pc = 0x110a0c20; continue;
@@ -44220,25 +44220,25 @@ pub fn f_110a0c48(cpu: &mut Cpu) {
   { let v: u32 = cpu.adc32(cpu.ecx, cpu.ebp); cpu.ecx = v; }
   { let v: u32 = cpu.or32(cpu.ecx, cpu.r32(0x0u32.wrapping_add(cpu.edx))); cpu.ecx = v; }
   { let v: u32 = cpu.adc32(cpu.r32(0x6110a0bu32.wrapping_add(cpu.ecx)), cpu.ecx); cpu.w32(0x6110a0bu32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = cpu.or8((cpu.eax as u8), 0xau8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.or8((cpu.eax as u8), 0xau8); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.adc32(cpu.r32(0xcu32.wrapping_add(cpu.eax)), cpu.eax); cpu.w32(0xcu32.wrapping_add(cpu.eax), v); }
-  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)).wrapping_add((cpu.eax as u8)); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   {  }
   {  }
   {  }
@@ -44298,7 +44298,7 @@ pub fn f_110a0c80(cpu: &mut Cpu) {
   { let v = 0x2u32; cpu.push(v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = v; }
   let t = cpu.r32(0x4u32.wrapping_add(cpu.eax)); cpu.push(0x110a0cf5); cpu.call(t);
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v = 0xffffffffu32; cpu.push(v); }
   { let v: u16 = (cpu.ecx as u16); cpu.w16(0x2u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0xa4u32.wrapping_add(cpu.edi)); cpu.ecx = v; }
@@ -44530,7 +44530,7 @@ pub fn f_110a0ef0(cpu: &mut Cpu) {
  0x110a0f31 => {
   { let v: u32 = cpu.r32(0xbcu32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x78u32.wrapping_add(cpu.ecx)); cpu.eax = v; }
@@ -44695,7 +44695,7 @@ pub fn f_110a1050(cpu: &mut Cpu) {
   pc = 0x110a10e0; continue;
  }
  0x110a10e0 => {
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebx)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
   { let v = cpu.st(1); cpu.fpush(v); }
   { let v = cpu.st(0).abs(); cpu.set_st(0, v); }
@@ -44796,7 +44796,7 @@ pub fn f_110a1050(cpu: &mut Cpu) {
   { let v = (cpu.r32(0x1cu32.wrapping_add(cpu.esp)) as i32 as f64); cpu.fpush(v); }
   { let v: u32 = cpu.r32(0x1c4u32.wrapping_add(cpu.edx)); cpu.eax = v; }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v = 0x4u32; cpu.push(v); }
   { let v = cpu.st(0) * cpu.rf32(0x11180aa8u32); cpu.set_st(0, v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.eax)); cpu.edi = v; }
@@ -44840,7 +44840,7 @@ pub fn f_110a1050(cpu: &mut Cpu) {
   { let v: u32 = cpu.esp.wrapping_add(0x4u32); cpu.esp = v; }
   { let v: u16 = 0x0u16; cpu.w16(0xcu32.wrapping_add(cpu.ebx), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   { let v: u32 = 0x78u32.wrapping_add(cpu.edx); cpu.edi = v; }
   if cpu.zf { pc = 0x110a12cb; continue; }
@@ -44863,7 +44863,7 @@ pub fn f_110a1050(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax; cpu.w32(0x14u32.wrapping_add(cpu.edi), v); }
   { let v: u32 = cpu.eax; cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   pc = 0x110a12ea; continue;
  }
  0x110a12e3 => {
@@ -44975,7 +44975,7 @@ pub fn f_110a13d0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.edi = v; }
   { let v: u32 = 0x78u32.wrapping_add(cpu.eax); cpu.esi = v; }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edi)); cpu.ebp = v; }
-  { let v: u16 = cpu.r16(0xeu32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xeu32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.edx; cpu.eax = v; }
   { let v: u32 = cpu.eax & 0xffffu32; cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.ecx = v; }
@@ -45112,7 +45112,7 @@ pub fn f_110a14e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.ebx)); cpu.ebp = v; }
   { let v = cpu.edi; cpu.push(v); }
   { let v = cpu.rf32(0x1117657cu32) - cpu.st(0); cpu.set_st(0, v); }
-  { let v: u16 = cpu.r16(0xcu32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xcu32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.ecx; cpu.edi = v; }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   { let v = cpu.st(0); cpu.wf32(0x40u32.wrapping_add(cpu.esp), v); cpu.fpop(); }
@@ -45134,7 +45134,7 @@ pub fn f_110a14e0(cpu: &mut Cpu) {
  0x110a1531 => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { let v: u32 = cpu.esi; cpu.w32(0x2cu32.wrapping_add(cpu.ebx), v); }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.ebx), v); }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
@@ -45189,7 +45189,7 @@ pub fn f_110a14e0(cpu: &mut Cpu) {
  }
  0x110a15cf => {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0xeu32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xeu32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x78u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
@@ -45274,7 +45274,7 @@ pub fn f_110a14e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0xbcu32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.ebp.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.ebp.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x78u32.wrapping_add(cpu.edx)); cpu.ecx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0xfffffffau32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(2))); cpu.eax = v; }
@@ -45367,7 +45367,7 @@ pub fn f_110a14e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0xbcu32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.edx.wrapping_add(0x78u32); cpu.edx = v; }
   { let v: u32 = cpu.edx; cpu.w32(0x10u32.wrapping_add(cpu.esp), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(2))); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(2))); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.and16((cpu.ecx as u16), (cpu.ecx as u16)); }
   if cpu.zf { pc = 0x110a1836; continue; }
   pc = 0x110a17f6; continue;
@@ -45409,13 +45409,13 @@ pub fn f_110a14e0(cpu: &mut Cpu) {
   { let v = cpu.esi; cpu.push(v); }
   { let v: u32 = cpu.edx; cpu.ecx = v; }
   { let v: u32 = cpu.edx; cpu.w32(0xc4u32.wrapping_add(cpu.esi), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ecx.wrapping_mul(2))); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ecx.wrapping_mul(2))); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u16 = (cpu.ecx as u16); cpu.w16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(2)), v); }
   { let v: u32 = cpu.edi; cpu.ecx = v; }
   cpu.push(0x110a185b); f_110a0ef0(cpu);
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { let v: u32 = 0x0u32; cpu.w32(0x2cu32.wrapping_add(cpu.ebx), v); }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.ebx), v); }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
@@ -45434,7 +45434,7 @@ pub fn f_110a14e0(cpu: &mut Cpu) {
  }
  0x110a1882 => {
   { let v: u32 = cpu.r32(0xbcu32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.edx.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.edx.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u16 = (cpu.eax as u16); cpu.w16(0xcu32.wrapping_add(cpu.ebp), v); }
   { let v: u32 = cpu.eax & 0xffffu32; cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.ecx = v; }
@@ -45683,7 +45683,7 @@ pub fn f_110a14e0(cpu: &mut Cpu) {
  0x110a1ba8 => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { let v: u32 = 0x0u32; cpu.w32(0x2cu32.wrapping_add(cpu.ebx), v); }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.ebx), v); }
   pc = 0x110a1bb5; continue;
  }
@@ -45782,7 +45782,7 @@ pub fn f_110a1cb0(cpu: &mut Cpu) {
  0x110a1cb0 => {
   { let v: u32 = cpu.edx ^ cpu.edx; cpu.edx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.sub32(cpu.edx, 0x1bu32); cpu.edx = v; }
   if cpu.zf { pc = 0x110a1cce; continue; }
   pc = 0x110a1cbc; continue;
@@ -45831,7 +45831,7 @@ pub fn f_110a1ce0(cpu: &mut Cpu) {
  }
  0x110a1cf5 => {
   { let v: u32 = cpu.xor32(cpu.edx, cpu.edx); cpu.edx = v; }
-  { let v: u8 = cpu.r8(0x110a1d4cu32.wrapping_add(cpu.eax)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x110a1d4cu32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.edx, v); }
   pc = cpu.r32(0x110a1d38u32.wrapping_add(cpu.edx.wrapping_mul(4))); continue;
  }
  0x110a1d04 => {
@@ -45874,26 +45874,26 @@ pub fn f_110a1d38(cpu: &mut Cpu) {
  let mut pc: u32 = 0x110a1d38;
  loop { match pc {
  0x110a1d38 => {
-  { let v: u8 = (cpu.ebx as u8) & cpu.r8(0x1d2e110au32); cpu.ebx = (cpu.ebx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.or8((cpu.edx as u8), cpu.r8(0x0u32.wrapping_add(cpu.ecx))); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.ebx as u8) & cpu.r8(0x1d2e110au32); Cpu::set_low8(&mut cpu.ebx, v); }
+  { let v: u8 = cpu.or8((cpu.edx as u8), cpu.r8(0x0u32.wrapping_add(cpu.ecx))); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = cpu.sbb32(cpu.r32(0x1d04110au32), cpu.ebx); cpu.w32(0x1d04110au32, v); }
-  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = cpu.ebx ^ cpu.r32(0x100110au32); cpu.ebx = v; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   {  }
   {  }
   {  }
@@ -45909,21 +45909,21 @@ pub fn f_110a1d4c(cpu: &mut Cpu) {
  loop { match pc {
  0x110a1d4c => {
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)).wrapping_add((cpu.eax as u8)); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   {  }
   {  }
   {  }
@@ -46278,7 +46278,7 @@ pub fn f_110a2000(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx; cpu.esi = v; }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.sub32(cpu.eax, 0x1001u32); cpu.eax = v; }
   if cpu.zf { pc = 0x110a20b0; continue; }
   pc = 0x110a201a; continue;
@@ -46759,7 +46759,7 @@ pub fn f_110a21a0(cpu: &mut Cpu) {
   pc = 0x110a2401; continue;
  }
  0x110a2401 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = cpu.edi.wrapping_add(0x16u32); cpu.edi = v; }
   { let v: u16 = (cpu.ecx as u16); cpu.w16(0x0u32.wrapping_add(cpu.edx), v); }
   { let v: u32 = cpu.r32(0x40u32.wrapping_add(cpu.esi)); cpu.eax = v; }
@@ -46888,7 +46888,7 @@ pub fn f_110a2460(cpu: &mut Cpu) {
   pc = 0x110a24e2; continue;
  }
  0x110a24e2 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = cpu.ebp.wrapping_add(0x2u32); cpu.ebp = v; }
   { let v: u16 = (cpu.edx as u16); cpu.w16(0x0u32.wrapping_add(cpu.eax), v); }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.edi)); cpu.edx = v; }
@@ -47051,7 +47051,7 @@ pub fn f_110a2460(cpu: &mut Cpu) {
   pc = 0x110a2625; continue;
  }
  0x110a2625 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = cpu.edi.wrapping_add(0x16u32); cpu.edi = v; }
   { let v: u16 = (cpu.ecx as u16); cpu.w16(0x0u32.wrapping_add(cpu.edx), v); }
   { let v: u32 = cpu.r32(0x40u32.wrapping_add(cpu.esi)); cpu.eax = v; }
@@ -47417,7 +47417,7 @@ pub fn f_110a2740(cpu: &mut Cpu) {
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.ebp = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x34u32.wrapping_add(cpu.esi)); cpu.ebp = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u16 = (cpu.eax as u16); cpu.w16(0x8u32.wrapping_add(cpu.ecx).wrapping_add(cpu.ebp.wrapping_mul(1)), v); }
   { let v: u32 = cpu.r32(0x2cu32.wrapping_add(cpu.esp)); cpu.ebp = v; }
   pc = 0x110a28ee; continue;
@@ -47672,7 +47672,7 @@ pub fn f_110a2990(cpu: &mut Cpu) {
   pc = 0x110a2a9a; continue;
  }
  0x110a2a9a => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); cpu.ebp = (cpu.ebp & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.ebp, v); }
   { let v: u32 = cpu.edx.wrapping_add(0x2u32); cpu.edx = v; }
   { let v: u16 = (cpu.ebp as u16); cpu.w16(0x0u32.wrapping_add(cpu.ecx), v); }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.ebp = v; }
@@ -47822,7 +47822,7 @@ pub fn f_110a2b60(cpu: &mut Cpu) {
   pc = 0x110a2b95; continue;
  }
  0x110a2b95 => {
-  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.eax)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u16 = (cpu.eax as u16); cpu.w16(0x0u32.wrapping_add(cpu.esi), v); }
   pc = 0x110a2b9c; continue;
  }
@@ -48339,7 +48339,7 @@ pub fn f_110a2fd0(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.ebp), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.ebp), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.ebp), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a30a6; continue; }
   pc = 0x110a3050; continue;
@@ -48376,7 +48376,7 @@ pub fn f_110a2fd0(cpu: &mut Cpu) {
   pc = 0x110a30a2; continue;
  }
  0x110a3090 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a30a6; continue; }
   pc = 0x110a3099; continue;
@@ -48392,7 +48392,7 @@ pub fn f_110a2fd0(cpu: &mut Cpu) {
   pc = 0x110a30a6; continue;
  }
  0x110a30a6 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0xffffffffu32; cpu.w32(0x28u32.wrapping_add(cpu.esp), v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a315e; continue; }
@@ -48566,7 +48566,7 @@ pub fn f_110a31d0(cpu: &mut Cpu) {
   pc = 0x110a3208; continue;
  }
  0x110a3208 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x110a327d; continue; }
   pc = 0x110a3211; continue;
@@ -48597,7 +48597,7 @@ pub fn f_110a31d0(cpu: &mut Cpu) {
   pc = 0x110a326d; continue;
  }
  0x110a323b => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v = cpu.edx; cpu.push(v); }
   { cpu.sub8((cpu.ecx as u8), cpu.r8(0x18u32.wrapping_add(cpu.eax))); }
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0x18u32.wrapping_add(cpu.esp), v); }
@@ -48638,7 +48638,7 @@ pub fn f_110a31d0(cpu: &mut Cpu) {
   pc = 0x110a32b1; continue;
  }
  0x110a327d => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x110a32d8; continue; }
   pc = 0x110a3285; continue;
@@ -48832,7 +48832,7 @@ pub fn f_110a3380(cpu: &mut Cpu) {
   pc = 0x110a33cf; continue;
  }
  0x110a33cf => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a3449; continue; }
   pc = 0x110a33d8; continue;
@@ -48864,7 +48864,7 @@ pub fn f_110a3380(cpu: &mut Cpu) {
   pc = 0x110a3439; continue;
  }
  0x110a3407 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.ecx; cpu.push(v); }
   { cpu.sub8((cpu.edx as u8), cpu.r8(0x18u32.wrapping_add(cpu.eax))); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x18u32.wrapping_add(cpu.esp), v); }
@@ -48978,7 +48978,7 @@ pub fn f_110a3380(cpu: &mut Cpu) {
  }
  0x110a34e9 => {
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x28u32.wrapping_add(cpu.edx)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x28u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a353c; continue; }
   pc = 0x110a34f6; continue;
@@ -49022,7 +49022,7 @@ pub fn f_110a3380(cpu: &mut Cpu) {
  0x110a353c => {
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.edx = v; }
   { let v: u32 = 0xffffffffu32; cpu.w32(0x20u32.wrapping_add(cpu.esp), v); }
-  { let v: u16 = cpu.r16(0x28u32.wrapping_add(cpu.edx)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x28u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a3597; continue; }
   pc = 0x110a3551; continue;
@@ -49131,7 +49131,7 @@ pub fn f_110a35b0(cpu: &mut Cpu) {
   { let v: u32 = 0x8u32.wrapping_add(cpu.eax); cpu.ecx = v; }
   cpu.push(0x110a361f); f_11003ad0(cpu);
   { let v: u32 = cpu.eax; cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x28u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x28u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a363d; continue; }
   pc = 0x110a362a; continue;
@@ -49321,7 +49321,7 @@ pub fn f_110a35b0(cpu: &mut Cpu) {
   pc = 0x110a37b3; continue;
  }
  0x110a37b3 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a37de; continue; }
   pc = 0x110a37bb; continue;
@@ -49335,7 +49335,7 @@ pub fn f_110a35b0(cpu: &mut Cpu) {
   pc = 0x110a37c5; continue;
  }
  0x110a37c5 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a37de; continue; }
   pc = 0x110a37cd; continue;
@@ -49360,14 +49360,14 @@ pub fn f_110a35b0(cpu: &mut Cpu) {
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x3u32.wrapping_add(cpu.edi), v); }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.ebp)); cpu.edx = v; }
   { cpu.and8(((cpu.edx >> 8) as u8), 0x6u8); }
-  { let v: u8 = (cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.and8((cpu.eax as u8), (cpu.eax as u8)); }
   { let v: u8 = (cpu.eax as u8); cpu.w8(0x2u32.wrapping_add(cpu.edi), v); }
   if cpu.zf { pc = 0x110a3826; continue; }
   pc = 0x110a3808; continue;
  }
  0x110a3808 => {
-  { let v: u16 = cpu.r16(0xcau32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xcau32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.esi; cpu.ecx = v; }
   { let v: u16 = (cpu.eax as u16); cpu.w16(0x4u32.wrapping_add(cpu.edi), v); }
   cpu.push(0x110a381a); f_110a38b0(cpu);
@@ -49379,7 +49379,7 @@ pub fn f_110a35b0(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(12);  return;
  }
  0x110a3826 => {
-  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xd6u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u16 = (cpu.ecx as u16); cpu.w16(0x4u32.wrapping_add(cpu.edi), v); }
   { let v: u32 = cpu.esi; cpu.ecx = v; }
   cpu.push(0x110a3838); f_110a38b0(cpu);
@@ -49391,7 +49391,7 @@ pub fn f_110a35b0(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(12);  return;
  }
  0x110a3844 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a385d; continue; }
   pc = 0x110a384c; continue;
@@ -49406,7 +49406,7 @@ pub fn f_110a35b0(cpu: &mut Cpu) {
  }
  0x110a385d => {
   { let v: u32 = 0x78u32.wrapping_add(cpu.eax); cpu.ebx = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x110a3874; continue; }
   pc = 0x110a386c; continue;
@@ -49495,7 +49495,7 @@ pub fn f_110a38b0(cpu: &mut Cpu) {
   pc = 0x110a38fd; continue;
  }
  0x110a38fd => {
-  { let v: u16 = cpu.r16(0x28u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x28u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.and16((cpu.edx as u16), (cpu.edx as u16)); }
   if cpu.zf { pc = 0x110a3931; continue; }
   pc = 0x110a3906; continue;
@@ -49884,7 +49884,7 @@ pub fn o_110a3ca0(cpu: &mut Cpu) {
   { let v: u32 = cpu.edx ^ cpu.edx; cpu.edx = v; }
   { cpu.and32(cpu.eax, cpu.eax); }
   { let v = cpu.rf32(0x48u32.wrapping_add(cpu.esp)); cpu.fpush(v); }
-  { let v: u8 = ((cpu.sf != cpu.of)) as u8; cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = ((cpu.sf != cpu.of)) as u8; Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = cpu.dec32(cpu.edx); cpu.edx = v; }
   { let v: u32 = cpu.edx & cpu.eax; cpu.edx = v; }
   { let v: u32 = cpu.edx; cpu.esi = v; }
@@ -49893,7 +49893,7 @@ pub fn o_110a3ca0(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax.wrapping_add(0xfffffffbu32); cpu.eax = v; }
   { let v: u32 = cpu.ebx ^ cpu.ebx; cpu.ebx = v; }
   { cpu.and32(cpu.eax, cpu.eax); }
-  { let v: u8 = ((cpu.sf != cpu.of)) as u8; cpu.ebx = (cpu.ebx & 0xffffff00) | v as u32; }
+  { let v: u8 = ((cpu.sf != cpu.of)) as u8; Cpu::set_low8(&mut cpu.ebx, v); }
   { let v: u32 = cpu.dec32(cpu.ebx); cpu.ebx = v; }
   { let v: u32 = cpu.ebx & cpu.eax; cpu.ebx = v; }
   { let v: u32 = 0xau32.wrapping_add(cpu.esi); cpu.eax = v; }
@@ -50166,7 +50166,7 @@ pub fn f_110a3ee0(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x2u32.wrapping_add(cpu.ebp), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x3u32.wrapping_add(cpu.ebp), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x4u32.wrapping_add(cpu.ebp), v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a3f89; continue; }
   pc = 0x110a3f12; continue;
@@ -50194,7 +50194,7 @@ pub fn f_110a3ee0(cpu: &mut Cpu) {
   pc = 0x110a3f72; continue;
  }
  0x110a3f3f => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.ecx, v); }
   { cpu.sub16((cpu.ecx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a3f89; continue; }
   pc = 0x110a3f48; continue;
@@ -50239,7 +50239,7 @@ pub fn f_110a3ee0(cpu: &mut Cpu) {
   pc = 0x110a3f89; continue;
  }
  0x110a3f89 => {
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   { cpu.sub16((cpu.edi as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a403e; continue; }
   pc = 0x110a3f96; continue;
@@ -50946,10 +50946,10 @@ pub fn f_110a4230(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edx.wrapping_mul(4)); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x34u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = cpu.r8(0x2au32.wrapping_add(cpu.eax)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2au32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = 0xffffffffu32; cpu.w32(0x10u32.wrapping_add(cpu.esi), v); }
-  { let v: u8 = (cpu.eax as u8) & 0x4u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.neg8((cpu.eax as u8)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0x4u8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.neg8((cpu.eax as u8)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.sbb32(cpu.eax, cpu.eax); cpu.eax = v; }
   { let v: u32 = cpu.neg32(cpu.eax); cpu.eax = v; }
   { let v: u32 = cpu.eax.wrapping_add(0x3u32); cpu.eax = v; }
@@ -50970,10 +50970,10 @@ pub fn f_110a4230(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax; cpu.w32(0x24u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x34u32.wrapping_add(cpu.esp)); cpu.eax = v; }
   { let v: u32 = cpu.edi ^ cpu.edi; cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(1))); cpu.ebx = (cpu.ebx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(1))); Cpu::set_low16(&mut cpu.ebx, v); }
   { let v: u32 = cpu.r32(0x20u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v: u32 = cpu.ecx.wrapping_add(cpu.ecx); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(1))); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(1))); Cpu::set_low16(&mut cpu.edi, v); }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.ebp)); cpu.eax = v; }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { cpu.and32(cpu.eax, cpu.eax); }
@@ -51278,7 +51278,7 @@ pub fn f_110a4230(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edx.wrapping_mul(1))); cpu.edi = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edx.wrapping_mul(1)); cpu.esi = v; }
   { cpu.sub32(cpu.edi, 0xffffffffu32); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax.wrapping_add(0x3u32); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x28u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -51550,9 +51550,9 @@ pub fn f_110a4230(cpu: &mut Cpu) {
   { let v: u32 = 0xbu32; cpu.ecx = v; }
   { let v: u32 = cpu.edx; cpu.edi = v; }
   { cpu.movs(4, true); }
-  { let v: u8 = cpu.r8(0x2au32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8) & 0x4u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.neg8((cpu.eax as u8)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2au32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8) & 0x4u8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.neg8((cpu.eax as u8)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.sbb32(cpu.eax, cpu.eax); cpu.eax = v; }
   { let v: u32 = cpu.neg32(cpu.eax); cpu.eax = v; }
   { let v: u32 = cpu.eax.wrapping_add(0x3u32); cpu.eax = v; }
@@ -51575,7 +51575,7 @@ pub fn f_110a4230(cpu: &mut Cpu) {
  0x110a4b3c => {
   { let v: u32 = cpu.r32(0x24u32.wrapping_add(cpu.ebp)); cpu.ecx = v; }
   { let v: u32 = cpu.edx ^ cpu.edx; cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.edx, v); }
   pc = 0x110a4b44; continue;
  }
  0x110a4b44 => {
@@ -51593,7 +51593,7 @@ pub fn f_110a4230(cpu: &mut Cpu) {
  0x110a4b50 => {
   { let v: u32 = cpu.edx ^ cpu.edx; cpu.edx = v; }
   { let v: u32 = 0x24u32.wrapping_add(cpu.ebp); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.edx, v); }
   { let v = cpu.edx; cpu.push(v); }
   cpu.push(0x110a4b5e); f_110a5c20(cpu);
   { let v: u32 = cpu.r32(0x2cu32.wrapping_add(cpu.ebp)); cpu.eax = v; }
@@ -51827,8 +51827,8 @@ pub fn f_110a4230(cpu: &mut Cpu) {
  }
  0x110a4e62 => {
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = ((cpu.eax >> 8) as u8) & 0xefu8; cpu.eax = (cpu.eax & 0xffff00ff) | ((v as u32) << 8); }
-  { let v: u8 = ((cpu.eax >> 8) as u8) | 0x20u8; cpu.eax = (cpu.eax & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.eax >> 8) as u8) & 0xefu8; Cpu::set_high8(&mut cpu.eax, v); }
+  { let v: u8 = ((cpu.eax >> 8) as u8) | 0x20u8; Cpu::set_high8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x24u32.wrapping_add(cpu.ebx)); cpu.ebx = v; }
@@ -51874,8 +51874,8 @@ pub fn f_110a4230(cpu: &mut Cpu) {
  0x110a4ec0 => {
   { let v: u32 = cpu.r32(0x8cu32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.ecx = v; }
-  { let v: u8 = (cpu.ecx as u8) & 0x8u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.neg8((cpu.ecx as u8)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.ecx as u8) & 0x8u8; Cpu::set_low8(&mut cpu.ecx, v); }
+  { let v: u8 = cpu.neg8((cpu.ecx as u8)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.sbb32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
   { let v: u32 = cpu.neg32(cpu.ecx); cpu.ecx = v; }
   { let v: u32 = cpu.inc32(cpu.ecx); cpu.ecx = v; }
@@ -52141,10 +52141,10 @@ pub fn f_110a4fa0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.edx)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.w32(0xffffffd0u32.wrapping_add(cpu.ebp), v); }
-  { let v: u8 = cpu.r8(0x2au32.wrapping_add(cpu.eax)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2au32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = 0xffffffffu32; cpu.w32(0x10u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = (cpu.edx as u8) & 0x4u8; cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.neg8((cpu.edx as u8)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.edx as u8) & 0x4u8; Cpu::set_low8(&mut cpu.edx, v); }
+  { let v: u8 = cpu.neg8((cpu.edx as u8)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = cpu.sbb32(cpu.edx, cpu.edx); cpu.edx = v; }
   { let v: u32 = cpu.neg32(cpu.edx); cpu.edx = v; }
   { let v: u32 = cpu.edx.wrapping_add(0x3u32); cpu.edx = v; }
@@ -52167,13 +52167,13 @@ pub fn f_110a4fa0(cpu: &mut Cpu) {
  0x110a512c => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
   { let v: u32 = cpu.edi ^ cpu.edi; cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(1))); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(1))); Cpu::set_low16(&mut cpu.edi, v); }
   { let v: u32 = cpu.r32(0xffffffecu32.wrapping_add(cpu.ebp)); cpu.edx = v; }
   { let v: u32 = cpu.ecx; cpu.w32(0xffffffd4u32.wrapping_add(cpu.ebp), v); }
   { let v: u32 = cpu.esi ^ cpu.esi; cpu.esi = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.edx.wrapping_mul(1)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.ebx)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(1))); cpu.esi = (cpu.esi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(1))); Cpu::set_low16(&mut cpu.esi, v); }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { cpu.and32(cpu.edx, cpu.edx); }
   if (cpu.zf || cpu.sf != cpu.of) { pc = 0x110a5175; continue; }
@@ -52236,7 +52236,7 @@ pub fn f_110a4fa0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0xffffffecu32.wrapping_add(cpu.ebp)); cpu.eax = v; }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(1)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.esi.wrapping_mul(1))); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.esi.wrapping_mul(1))); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.ebp)); cpu.esi = v; }
   { cpu.sub32(cpu.ecx, cpu.esi); }
   if !cpu.zf { pc = 0x110a51b8; continue; }
@@ -52416,7 +52416,7 @@ pub fn f_110a4fa0(cpu: &mut Cpu) {
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.edx.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = cpu.edx ^ cpu.edx; cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x28u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x28u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4))); Cpu::set_low16(&mut cpu.edx, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.edi = v; }
   { let v = cpu.edx; cpu.push(v); }
   { let v: u32 = cpu.ebx; cpu.ecx = v; }
@@ -52444,7 +52444,7 @@ pub fn f_110a4fa0(cpu: &mut Cpu) {
   { let v = cpu.st(0); cpu.wf32(0xffffffdcu32.wrapping_add(cpu.ebp), v); cpu.fpop(); }
   cpu.push(0x110a53c2); f_110a55a0(cpu);
   { let v = cpu.st(0) * cpu.rf32(0x11180bdcu32); cpu.set_st(0, v); }
-  { let v: u8 = cpu.r8(0x2au32.wrapping_add(cpu.edi)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2au32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.ecx & 0x4u32; cpu.ecx = v; }
   { let v = cpu.st(0) - cpu.rf32(0x11175180u32); cpu.set_st(0, v); }
   { let v: u32 = cpu.ecx | 0x8u32; cpu.ecx = v; }
@@ -52553,7 +52553,7 @@ pub fn f_110a4fa0(cpu: &mut Cpu) {
   { let v: u32 = cpu.inc32(cpu.ecx); cpu.ecx = v; }
   { let v = cpu.ecx; cpu.idiv32(v); }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.edx.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.edx.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   pc = 0x110a54b3; continue;
  }
  0x110a54b0 => {
@@ -52577,7 +52577,7 @@ pub fn f_110a4fa0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esi)); cpu.edi = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { cpu.sub32(cpu.edi, 0xffffffffu32); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax.wrapping_add(0x3u32); cpu.eax = v; }
   { cpu.and32(cpu.eax, cpu.eax); }
   if (cpu.zf || cpu.sf != cpu.of) { pc = 0x110a5557; continue; }
@@ -52697,7 +52697,7 @@ pub fn f_110a55a0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x2cu32.wrapping_add(cpu.esp)); cpu.edx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v = cpu.esi; cpu.push(v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v = cpu.rf32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.fpush(v); }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.esi = v; }
@@ -52706,7 +52706,7 @@ pub fn f_110a55a0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.eax)); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x18u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v = cpu.rf32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.fpush(v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.eax = v; }
@@ -52720,7 +52720,7 @@ pub fn f_110a55a0(cpu: &mut Cpu) {
   { let v = cpu.st(0); cpu.wf32(0x0u32.wrapping_add(cpu.esp), v); cpu.fpop(); }
   { let v = cpu.rf32(0x4u32.wrapping_add(cpu.esp)); cpu.fpush(v); }
   { let v = cpu.st(0) - cpu.rf32(0x10u32.wrapping_add(cpu.esp)); cpu.set_st(0, v); }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v = cpu.st(0); cpu.wf32(0x4u32.wrapping_add(cpu.esp), v); cpu.fpop(); }
   { let v = cpu.rf32(0x8u32.wrapping_add(cpu.esp)); cpu.fpush(v); }
@@ -52735,7 +52735,7 @@ pub fn f_110a55a0(cpu: &mut Cpu) {
   { let v = cpu.rf32(0x1cu32.wrapping_add(cpu.esp)); cpu.fpush(v); }
   { let v = cpu.st(0) - cpu.rf32(0x10u32.wrapping_add(cpu.esp)); cpu.set_st(0, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x20u32.wrapping_add(cpu.esp), v); }
-  { let v: u8 = cpu.r8(0x2au32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2au32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.rf32(0x20u32.wrapping_add(cpu.esp)); cpu.fpush(v); }
   { let v = cpu.st(0) - cpu.rf32(0x14u32.wrapping_add(cpu.esp)); cpu.set_st(0, v); }
   { let v = cpu.rf32(0x4u32.wrapping_add(cpu.esp)); cpu.fpush(v); }
@@ -52804,7 +52804,7 @@ pub fn f_110a56a0(cpu: &mut Cpu) {
  0x110a56e0 => {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v = cpu.edi; cpu.push(v); }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x58u32.wrapping_add(cpu.esp)); cpu.edi = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.ecx = v; }
@@ -52815,7 +52815,7 @@ pub fn f_110a56a0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.eax)); cpu.eax = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x24u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.ecx = v; }
   { let v = cpu.ecx; cpu.push(v); }
   { let v = cpu.rf32(0x8u32.wrapping_add(cpu.edi).wrapping_add(cpu.ecx.wrapping_mul(4))); cpu.fpush(v); }
@@ -52837,7 +52837,7 @@ pub fn f_110a56a0(cpu: &mut Cpu) {
   cpu.push(0x110a5746); f_11001d70(cpu);
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v = cpu.ecx; cpu.push(v); }
-  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x6u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v = cpu.rf32(0x8u32.wrapping_add(cpu.edi).wrapping_add(cpu.edx.wrapping_mul(4))); cpu.fpush(v); }
   { let v = cpu.st(0) - cpu.rf32(0x28u32.wrapping_add(cpu.esp)); cpu.set_st(0, v); }
@@ -52940,7 +52940,7 @@ pub fn f_110a56a0(cpu: &mut Cpu) {
   { let v = cpu.st(0) - cpu.rf32(0x4u32.wrapping_add(cpu.esp)); cpu.set_st(0, v); }
   { let v: u32 = cpu.r32(0x54u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v = cpu.st(0) - cpu.rf32(0x8u32.wrapping_add(cpu.esp)); cpu.set_st(0, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v = cpu.rf32(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.fpush(v); }
@@ -52948,7 +52948,7 @@ pub fn f_110a56a0(cpu: &mut Cpu) {
   { let v = cpu.rf32(0x8u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.fpush(v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.eax = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v = cpu.st(0) * cpu.st(3); cpu.set_st(0, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edx.wrapping_mul(4)); cpu.eax = v; }
@@ -52959,7 +52959,7 @@ pub fn f_110a56a0(cpu: &mut Cpu) {
   { let v: u32 = cpu.edx; cpu.w32(0x1cu32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.eax; cpu.w32(0x20u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edx.wrapping_mul(4)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edx.wrapping_mul(4))); cpu.ecx = v; }
@@ -53466,7 +53466,7 @@ pub fn f_110a5ca0(cpu: &mut Cpu) {
  }
  0x110a5cb6 => {
   { let v: u32 = cpu.xor32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x110a5d30u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x110a5d30u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   pc = cpu.r32(0x110a5d1cu32.wrapping_add(cpu.ecx.wrapping_mul(4))); continue;
  }
  0x110a5cc5 => {
@@ -53533,21 +53533,21 @@ pub fn f_110a5d30(cpu: &mut Cpu) {
  loop { match pc {
  0x110a5d30 => {
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)).wrapping_add((cpu.eax as u8)); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   f_110a5d50(cpu); return;
  }
  _ => { cpu.call(pc); return; }
@@ -53773,7 +53773,7 @@ pub fn f_110a5da0(cpu: &mut Cpu) {
   pc = 0x110a5f3b; continue;
  }
  0x110a5f3b => {
-  { let v: u16 = cpu.r16(0x8eu32.wrapping_add(cpu.ebx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x8eu32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x110a6051; continue; }
   pc = 0x110a5f4b; continue;
@@ -53946,7 +53946,7 @@ pub fn f_110a6060(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { cpu.sub32(cpu.edx, cpu.ebp); }
-  { let v: u8 = (cpu.zf) as u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.eax.wrapping_add(0xa4u32); cpu.eax = v; }
   { let v: u32 = cpu.ecx; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v = 0xffffffffu32; cpu.push(v); }
@@ -54439,7 +54439,7 @@ pub fn f_110a6260(cpu: &mut Cpu) {
   pc = 0x110a6498; continue;
  }
  0x110a6498 => {
-  { let v: u8 = ((cpu.ecx >> 8) as u8) | 0x10u8; cpu.ecx = (cpu.ecx & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.ecx >> 8) as u8) | 0x10u8; Cpu::set_high8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.ecx; cpu.w32(0x4u32.wrapping_add(cpu.eax), v); }
   pc = 0x110a649e; continue;
  }
@@ -54488,8 +54488,8 @@ pub fn f_110a6260(cpu: &mut Cpu) {
  0x110a64ef => {
   { let v: u32 = cpu.r32(0x8cu32.wrapping_add(cpu.edi)); cpu.ecx = v; }
   { let v: u32 = cpu.ecx; cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) & 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.neg8((cpu.eax as u8)); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.neg8((cpu.eax as u8)); Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.sbb32(cpu.eax, cpu.eax); cpu.eax = v; }
   { let v: u32 = cpu.neg32(cpu.eax); cpu.eax = v; }
   { let v: u32 = cpu.inc32(cpu.eax); cpu.eax = v; }
@@ -54719,7 +54719,7 @@ pub fn f_110a6260(cpu: &mut Cpu) {
   { let v = cpu.rf32(0x8u32.wrapping_add(cpu.eax)); cpu.fpush(v); }
   { let v = cpu.rf32(0xcu32.wrapping_add(cpu.eax)); cpu.fpush(v); }
   { cpu.and32(cpu.ebp, cpu.ebp); }
-  { let v: u8 = (!cpu.zf) as u8; cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = cpu.eax.wrapping_add(0x8u32); cpu.eax = v; }
   { let v = cpu.edx; cpu.push(v); }
   { let v = cpu.st(0); cpu.wf32(0x34u32.wrapping_add(cpu.esp), v); cpu.fpop(); }
@@ -54771,7 +54771,7 @@ pub fn f_110a6750(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx; cpu.esi = v; }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.sub32(cpu.eax, 0x1001u32); cpu.eax = v; }
   if cpu.zf { pc = 0x110a67b0; continue; }
   pc = 0x110a6766; continue;
@@ -54842,7 +54842,7 @@ pub fn f_110a67c0(cpu: &mut Cpu) {
  }
  0x110a67da => {
   { let v: u32 = cpu.xor32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x110a68b0u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x110a68b0u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   pc = cpu.r32(0x110a6898u32.wrapping_add(cpu.ecx.wrapping_mul(4))); continue;
  }
  0x110a67e9 => {
@@ -54944,9 +54944,9 @@ pub fn f_110a6898(cpu: &mut Cpu) {
  let mut pc: u32 = 0x110a6898;
  loop { match pc {
  0x110a6898 => {
-  { let v: u8 = cpu.sub8(((cpu.ecx >> 8) as u8), cpu.r8(0xau32.wrapping_add(cpu.eax))); cpu.ecx = (cpu.ecx & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = cpu.sub8(((cpu.ecx >> 8) as u8), cpu.r8(0xau32.wrapping_add(cpu.eax))); Cpu::set_high8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.adc32(cpu.r32(0x68u32.wrapping_add(cpu.esi)), cpu.esp); cpu.w32(0x68u32.wrapping_add(cpu.esi), v); }
-  { let v: u8 = cpu.or8((cpu.edx as u8), cpu.r8(0x0u32.wrapping_add(cpu.ecx))); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.or8((cpu.edx as u8), cpu.r8(0x0u32.wrapping_add(cpu.ecx))); Cpu::set_low8(&mut cpu.edx, v); }
   cpu.call(0x211b730c); return;
  }
  _ => { cpu.call(pc); return; }
@@ -55228,7 +55228,7 @@ pub fn f_110a6b80(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx; cpu.edi = v; }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.sub32(cpu.eax, 0x1001u32); cpu.eax = v; }
   if cpu.zf { pc = 0x110a6bf8; continue; }
   pc = 0x110a6b9b; continue;
@@ -55277,8 +55277,8 @@ pub fn f_110a6b80(cpu: &mut Cpu) {
   let t = cpu.r32(0xcu32.wrapping_add(cpu.edx)); cpu.push(0x110a6c08); cpu.call(t);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v = cpu.esi; cpu.push(v); }
-  { let v: u8 = (cpu.eax as u8) & 0xf7u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8) | 0x4u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf7u8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8) | 0x4u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
@@ -55818,7 +55818,7 @@ pub fn f_110a6d00(cpu: &mut Cpu) {
  }
  0x110a73cb => {
   { let v: u32 = cpu.r32(0x20u32.wrapping_add(cpu.esp)); cpu.eax = v; }
-  { let v: u8 = ((cpu.eax >> 8) as u8) | 0xcu8; cpu.eax = (cpu.eax & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.eax >> 8) as u8) | 0xcu8; Cpu::set_high8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x20u32.wrapping_add(cpu.esp), v); }
   pc = 0x110a73d6; continue;
  }
@@ -56426,7 +56426,7 @@ pub fn f_110a7930(cpu: &mut Cpu) {
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x12u32.wrapping_add(cpu.ebp), v); }
   { let v: u8 = (cpu.ebx as u8); cpu.w8(0x13u32.wrapping_add(cpu.ebp), v); }
   { let v: u16 = (cpu.ebx as u16); cpu.w16(0x14u32.wrapping_add(cpu.ebp), v); }
-  { let v: u16 = cpu.r16(0x10u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x10u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   { cpu.sub16((cpu.edi as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a7b17; continue; }
   pc = 0x110a79a7; continue;
@@ -56519,7 +56519,7 @@ pub fn f_110a7930(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(4);  return;
  }
  0x110a7a5a => {
-  { let v: u16 = cpu.r16(0x10u32.wrapping_add(cpu.ebp)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x10u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.edi, v); }
   { cpu.sub16((cpu.edi as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a7b17; continue; }
   pc = 0x110a7a67; continue;
@@ -56816,7 +56816,7 @@ pub fn f_110a7b40(cpu: &mut Cpu) {
  0x110a7cab => {
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { cpu.sub32(cpu.eax, cpu.ebx); }
-  { let v: u8 = (cpu.zf) as u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.zf) as u8; Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.ecx; cpu.w32(0x46u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.ebp; cpu.ecx = v; }
   cpu.push(0x110a7cbc); f_11003ad0(cpu);
@@ -56921,7 +56921,7 @@ pub fn f_110a7d60(cpu: &mut Cpu) {
   pc = 0x110a7db0; continue;
  }
  0x110a7db0 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a7e01; continue; }
   pc = 0x110a7db9; continue;
@@ -56938,7 +56938,7 @@ pub fn f_110a7d60(cpu: &mut Cpu) {
   pc = 0x110a7ddb; continue;
  }
  0x110a7dc9 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x74u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -56993,7 +56993,7 @@ pub fn f_110a7d60(cpu: &mut Cpu) {
   pc = 0x110a7e32; continue;
  }
  0x110a7e32 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a7e70; continue; }
   pc = 0x110a7e3b; continue;
@@ -57010,7 +57010,7 @@ pub fn f_110a7d60(cpu: &mut Cpu) {
   pc = 0x110a7e5e; continue;
  }
  0x110a7e4c => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x74u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -57065,7 +57065,7 @@ pub fn f_110a7d60(cpu: &mut Cpu) {
   pc = 0x110a7ec2; continue;
  }
  0x110a7ec2 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a7eff; continue; }
   pc = 0x110a7ecb; continue;
@@ -57082,7 +57082,7 @@ pub fn f_110a7d60(cpu: &mut Cpu) {
   pc = 0x110a7eed; continue;
  }
  0x110a7edb => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x74u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -57133,7 +57133,7 @@ pub fn f_110a7d60(cpu: &mut Cpu) {
   pc = 0x110a7f38; continue;
  }
  0x110a7f38 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a7f76; continue; }
   pc = 0x110a7f41; continue;
@@ -57150,7 +57150,7 @@ pub fn f_110a7d60(cpu: &mut Cpu) {
   pc = 0x110a7f64; continue;
  }
  0x110a7f52 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x74u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -57275,7 +57275,7 @@ pub fn f_110a7d60(cpu: &mut Cpu) {
   pc = 0x110a80c1; continue;
  }
  0x110a80c1 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a80ff; continue; }
   pc = 0x110a80ca; continue;
@@ -57292,7 +57292,7 @@ pub fn f_110a7d60(cpu: &mut Cpu) {
   pc = 0x110a80ed; continue;
  }
  0x110a80db => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -57329,7 +57329,7 @@ pub fn f_110a7d60(cpu: &mut Cpu) {
   pc = 0x110a8126; continue;
  }
  0x110a8126 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a8164; continue; }
   pc = 0x110a812f; continue;
@@ -57346,7 +57346,7 @@ pub fn f_110a7d60(cpu: &mut Cpu) {
   pc = 0x110a8152; continue;
  }
  0x110a8140 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.edi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -57670,13 +57670,13 @@ pub fn f_110a8420(cpu: &mut Cpu) {
   pc = 0x110a8440; continue;
  }
  0x110a8440 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x110a847d; continue; }
   pc = 0x110a8449; continue;
  }
  0x110a8449 => {
-  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.ebp)); cpu.ebx = (cpu.ebx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x2u32.wrapping_add(cpu.ebp)); Cpu::set_low8(&mut cpu.ebx, v); }
   { cpu.and8((cpu.ebx as u8), (cpu.ebx as u8)); }
   if cpu.zf { pc = 0x110a845b; continue; }
   pc = 0x110a8450; continue;
@@ -57688,7 +57688,7 @@ pub fn f_110a8420(cpu: &mut Cpu) {
   pc = 0x110a846d; continue;
  }
  0x110a845b => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.ebp)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x3cu32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x3cu32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -57920,7 +57920,7 @@ pub fn f_110a8420(cpu: &mut Cpu) {
  0x110a8659 => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edi)); cpu.eax = v; }
   { let v: u32 = 0x0u32; cpu.w32(0x2cu32.wrapping_add(cpu.edi), v); }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.edi), v); }
   pc = 0x110a8666; continue;
  }
@@ -57940,11 +57940,11 @@ pub fn f_110a8670(cpu: &mut Cpu) {
  let mut pc: u32 = 0x110a8670;
  loop { match pc {
  0x110a8670 => {
-  { let a = cpu.r8(0x0u32.wrapping_add(cpu.edx)); let b = (cpu.ecx as u8); { let v: u8 = b; cpu.w8(0x0u32.wrapping_add(cpu.edx), v); } { let v: u8 = a; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; } }
+  { let a = cpu.r8(0x0u32.wrapping_add(cpu.edx)); let b = (cpu.ecx as u8); { let v: u8 = b; cpu.w8(0x0u32.wrapping_add(cpu.edx), v); } { let v: u8 = a; Cpu::set_low8(&mut cpu.ecx, v); } }
   { let v: u32 = cpu.adc32(cpu.r32(0x0u32.wrapping_add(cpu.eax)), cpu.esp); cpu.w32(0x0u32.wrapping_add(cpu.eax), v); }
-  { let a = cpu.r8(0x0u32.wrapping_add(cpu.edx)); let b = (cpu.ecx as u8); { let v: u8 = b; cpu.w8(0x0u32.wrapping_add(cpu.edx), v); } { let v: u8 = a; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; } }
+  { let a = cpu.r8(0x0u32.wrapping_add(cpu.edx)); let b = (cpu.ecx as u8); { let v: u8 = b; cpu.w8(0x0u32.wrapping_add(cpu.edx), v); } { let v: u8 = a; Cpu::set_low8(&mut cpu.ecx, v); } }
   { let v: u32 = cpu.adc32(cpu.r32(0x66110a85u32.wrapping_add(cpu.edx)), cpu.ebp); cpu.w32(0x66110a85u32.wrapping_add(cpu.edx), v); }
-  { let a = cpu.r8(0x0u32.wrapping_add(cpu.edx)); let b = (cpu.ecx as u8); { let v: u8 = b; cpu.w8(0x0u32.wrapping_add(cpu.edx), v); } { let v: u8 = a; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; } }
+  { let a = cpu.r8(0x0u32.wrapping_add(cpu.edx)); let b = (cpu.ecx as u8); { let v: u8 = b; cpu.w8(0x0u32.wrapping_add(cpu.edx), v); } { let v: u8 = a; Cpu::set_low8(&mut cpu.ecx, v); } }
   { let v: u32 = cpu.adc32(cpu.eax, cpu.esp); cpu.eax = v; }
   { cpu.and32(cpu.r32(0x0u32.wrapping_add(cpu.edx)), cpu.ecx); }
   { let v: u32 = cpu.adc32(cpu.r32(0x90909090u32.wrapping_add(cpu.eax)), cpu.edx); cpu.w32(0x90909090u32.wrapping_add(cpu.eax), v); }
@@ -58006,7 +58006,7 @@ pub fn f_110a8690(cpu: &mut Cpu) {
  0x110a86eb => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edi)); cpu.eax = v; }
   { let v: u32 = 0x0u32; cpu.w32(0x2cu32.wrapping_add(cpu.edi), v); }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.edi), v); }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
@@ -58111,7 +58111,7 @@ pub fn f_110a87c0(cpu: &mut Cpu) {
  }
  0x110a87de => {
   { let v: u32 = cpu.xor32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x110a8afcu32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x110a8afcu32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   pc = cpu.r32(0x110a8ae8u32.wrapping_add(cpu.ecx.wrapping_mul(4))); continue;
  }
  0x110a87ed => {
@@ -58358,7 +58358,7 @@ pub fn f_110a87c0(cpu: &mut Cpu) {
   pc = 0x110a8a22; continue;
  }
  0x110a8a22 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110a8a77; continue; }
   pc = 0x110a8a2b; continue;
@@ -58388,7 +58388,7 @@ pub fn f_110a87c0(cpu: &mut Cpu) {
   pc = 0x110a8a65; continue;
  }
  0x110a8a53 => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.ebp)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.ebp)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x40u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x40u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -58447,8 +58447,8 @@ pub fn f_110a87c0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   let t = cpu.r32(0xcu32.wrapping_add(cpu.edx)); cpu.push(0x110a8ac3); cpu.call(t);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.edi)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) & 0xf7u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8) | 0x4u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xf7u8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8) | 0x4u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.edi), v); }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
@@ -58480,21 +58480,21 @@ pub fn f_110a8ae8(cpu: &mut Cpu) {
  0x110a8ae8 => {
   { let v: u8 = (cpu.ecx as u8); cpu.w8(0x0u32.wrapping_add(cpu.edx), v); }
   { let v: u32 = cpu.adc32(cpu.esi, cpu.edx); cpu.esi = v; }
-  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.edx)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.adc32(cpu.ebp, cpu.ebp); cpu.ebp = v; }
   { let a = cpu.r32(0x0u32.wrapping_add(cpu.edx)); let b = cpu.ecx; { let v: u32 = b; cpu.w32(0x0u32.wrapping_add(cpu.edx), v); } { let v: u32 = a; cpu.ecx = v; } }
   { let v: u32 = cpu.adc32(cpu.ebp, cpu.edi); cpu.ebp = v; }
   { let a = cpu.r32(0x0u32.wrapping_add(cpu.edx)); let b = cpu.ecx; { let v: u32 = b; cpu.w32(0x0u32.wrapping_add(cpu.edx), v); } { let v: u32 = a; cpu.ecx = v; } }
   { let v: u32 = cpu.adc32(cpu.ebp, cpu.ebx); cpu.ebp = v; }
-  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.edx)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.edx)); Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.adc32(cpu.r32(0x0u32.wrapping_add(cpu.eax)), cpu.eax); cpu.w32(0x0u32.wrapping_add(cpu.eax), v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(1))).wrapping_add(cpu.eax); cpu.w32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(1)), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   {  }
   {  }
   {  }
@@ -58510,13 +58510,13 @@ pub fn f_110a8afc(cpu: &mut Cpu) {
  loop { match pc {
  0x110a8afc => {
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)).wrapping_add((cpu.eax as u8)); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   {  }
   {  }
   {  }
@@ -58634,7 +58634,7 @@ pub fn f_110a8b90(cpu: &mut Cpu) {
   { let v = cpu.rf32(0x54u32.wrapping_add(cpu.esi)); cpu.fpush(v); }
   { let v = cpu.st(0) * cpu.rf32(0x4cu32.wrapping_add(cpu.esi)); cpu.set_st(0, v); }
   { let v: u32 = cpu.r32(0x48u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = cpu.or8((cpu.eax as u8), 0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.or8((cpu.eax as u8), 0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
   { let v = cpu.st(0); cpu.fpush(v); }
   { let v = cpu.st(0) + cpu.st(2); cpu.set_st(0, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x48u32.wrapping_add(cpu.esi), v); }
@@ -58680,7 +58680,7 @@ pub fn f_110a8c10(cpu: &mut Cpu) {
  }
  0x110a8c41 => {
   { let v: u32 = cpu.r32(0x48u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) | 0x2u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x2u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x48u32.wrapping_add(cpu.esi), v); }
   pc = 0x110a8c49; continue;
  }
@@ -58775,7 +58775,7 @@ pub fn f_110a8c10(cpu: &mut Cpu) {
   { let a = cpu.st(0); let b = cpu.rf32(0x11175164u32); cpu.fcom(a, b); cpu.fpop();  }
   { let v: u32 = cpu.eax; cpu.w32(0x50u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x48u32.wrapping_add(cpu.esi)); cpu.eax = v; }
-  { let v: u8 = (cpu.eax as u8) & 0xfbu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xfbu8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x48u32.wrapping_add(cpu.esi), v); }
   { let v = cpu.fstatus(); cpu.set_ax(v); }
   { cpu.and8(((cpu.eax >> 8) as u8), 0x40u8); }
@@ -59202,7 +59202,7 @@ pub fn f_110a9080(cpu: &mut Cpu) {
  }
  0x110a90a1 => {
   { let v: u32 = cpu.xor32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x110a9300u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x110a9300u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   pc = cpu.r32(0x110a92ecu32.wrapping_add(cpu.ecx.wrapping_mul(4))); continue;
  }
  0x110a90b0 => {
@@ -59264,8 +59264,8 @@ pub fn f_110a9080(cpu: &mut Cpu) {
   let t = cpu.r32(0xcu32.wrapping_add(cpu.edx)); cpu.push(0x110a9129); cpu.call(t);
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v = cpu.esi; cpu.push(v); }
-  { let v: u8 = (cpu.eax as u8) & 0xfbu8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) & 0xfbu8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.eax; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
@@ -59274,7 +59274,7 @@ pub fn f_110a9080(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.r32(0x25cu32.wrapping_add(cpu.edx)); cpu.ebx = v; }
   { let v: u32 = cpu.r32(0x198u32.wrapping_add(cpu.edx)); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.eax = v; }
   { cpu.sub16(cpu.r16(0x6u32.wrapping_add(cpu.eax)), 0x9u16); }
@@ -59284,7 +59284,7 @@ pub fn f_110a9080(cpu: &mut Cpu) {
  0x110a9164 => {
   { let v: u32 = cpu.r32(0xa0u32.wrapping_add(cpu.ebx)); cpu.ebx = v; }
   { let v: u32 = cpu.ebx.wrapping_add(0x4c0u32); cpu.ebx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.edi, v); }
   { cpu.and16((cpu.edi as u16), (cpu.edi as u16)); }
   if cpu.zf { pc = 0x110a91a7; continue; }
   pc = 0x110a9178; continue;
@@ -59320,11 +59320,11 @@ pub fn f_110a9080(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0xbcu32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = 0x78u32.wrapping_add(cpu.edx); cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edi)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0xfffffffau32.wrapping_add(cpu.eax).wrapping_add(cpu.edx.wrapping_mul(2))); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x110a91d4; continue; }
   pc = 0x110a91cc; continue;
@@ -59349,7 +59349,7 @@ pub fn f_110a9080(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax; cpu.w32(0x16u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.eax = v; }
   { let v: u32 = 0x78u32.wrapping_add(cpu.eax); cpu.edi = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.ebx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x110a920b; continue; }
   pc = 0x110a9203; continue;
@@ -59371,7 +59371,7 @@ pub fn f_110a9080(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax; cpu.w32(0x14u32.wrapping_add(cpu.edi), v); }
   { let v: u32 = cpu.eax; cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   pc = 0x110a922a; continue;
  }
  0x110a9223 => {
@@ -59468,28 +59468,28 @@ pub fn f_110a92ec(cpu: &mut Cpu) {
  loop { match pc {
  0x110a92ec => {
   { let v: u32 = 0x92b6110au32.wrapping_add(cpu.edx); cpu.edx = v; }
-  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
-  { let v: u8 = 0x90u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
+  { let v: u8 = 0x90u8; Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = 0xe3110a90u32; cpu.edi = v; }
   { let a = cpu.edx; let b = cpu.eax; { let v: u32 = b; cpu.edx = v; } { let v: u32 = a; cpu.eax = v; } }
-  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)).wrapping_add((cpu.eax as u8)); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   f_110a9320(cpu); return;
  }
  _ => { cpu.call(pc); return; }
@@ -59510,7 +59510,7 @@ pub fn f_110a9320(cpu: &mut Cpu) {
   pc = 0x110a9330; continue;
  }
  0x110a9330 => {
-  { let v: u16 = (cpu.eax as u16); cpu.edi = (cpu.edi & 0xffff0000) | v as u32; }
+  { let v: u16 = (cpu.eax as u16); Cpu::set_low16(&mut cpu.edi, v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.eax = v; }
   { cpu.and16((cpu.edi as u16), (cpu.edi as u16)); }
   { let v: u32 = 0x78u32.wrapping_add(cpu.eax); cpu.esi = v; }
@@ -59649,7 +59649,7 @@ pub fn f_110a9410(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
   { let v: u32 = cpu.ecx; cpu.w32(0x44u32.wrapping_add(cpu.ebx), v); }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.edx & cpu.ebp; cpu.edx = v; }
   { let v: u32 = cpu.edx; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
@@ -59785,7 +59785,7 @@ pub fn f_110a9410(cpu: &mut Cpu) {
  0x110a95a9 => {
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x1cu32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v: u32 = cpu.edx.wrapping_add(0x2u32); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
@@ -60020,7 +60020,7 @@ pub fn f_110a9410(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x38u32.wrapping_add(cpu.ebx)); cpu.ecx = v; }
   { let v: u32 = 0x78u32.wrapping_add(cpu.eax); cpu.edi = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.ecx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.ecx)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x110a987e; continue; }
   pc = 0x110a9876; continue;
@@ -60230,7 +60230,7 @@ pub fn f_110a9410(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x38u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x30u32.wrapping_add(cpu.esp), v); }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.eax)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.eax)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x78u32.wrapping_add(cpu.ecx); cpu.ebp = v; }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x110a9ad0; continue; }
@@ -60253,7 +60253,7 @@ pub fn f_110a9410(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax; cpu.w32(0x14u32.wrapping_add(cpu.ebp), v); }
   { let v: u32 = cpu.eax; cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(2))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(2))); Cpu::set_low16(&mut cpu.eax, v); }
   pc = 0x110a9aef; continue;
  }
  0x110a9ae8 => {
@@ -60520,7 +60520,7 @@ pub fn f_110a9c10(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.edx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ebx.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ebx.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.ebx = v; }
   { let v: u32 = cpu.ebx; cpu.ecx = v; }
@@ -60790,14 +60790,14 @@ pub fn f_110a9e90(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x24u32.wrapping_add(cpu.esp)); cpu.ebp = v; }
   { let v: u32 = cpu.esi.wrapping_add(cpu.eax); cpu.esi = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.ecx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.ecx.wrapping_mul(4)); cpu.edx = v; }
   { let v: u32 = 0xb8u32.wrapping_add(cpu.esp); cpu.ecx = v; }
   { let v = cpu.edx; cpu.push(v); }
   cpu.push(0x110aa065); f_11001d70(cpu);
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.ecx = v; }
   { let v = cpu.ecx; cpu.push(v); }
@@ -60805,7 +60805,7 @@ pub fn f_110a9e90(cpu: &mut Cpu) {
   cpu.push(0x110aa07f); f_11001d70(cpu);
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = 0x100u32.wrapping_add(cpu.esp); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.edx.wrapping_mul(4)); cpu.eax = v; }
   { let v = cpu.eax; cpu.push(v); }
@@ -60954,7 +60954,7 @@ pub fn f_110a9e90(cpu: &mut Cpu) {
  }
  0x110aa247 => {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.esi).wrapping_add(cpu.ecx.wrapping_mul(4))); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.esi).wrapping_add(cpu.ecx.wrapping_mul(4)); cpu.eax = v; }
@@ -60964,7 +60964,7 @@ pub fn f_110a9e90(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x8u32.wrapping_add(cpu.eax)); cpu.edx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.edx; cpu.w32(0xa8u32.wrapping_add(cpu.esp), v); }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.esi).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.ecx = v; }
   { let v = cpu.ecx; cpu.push(v); }
@@ -60972,7 +60972,7 @@ pub fn f_110a9e90(cpu: &mut Cpu) {
   cpu.push(0x110aa28a); f_11001d70(cpu);
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = 0xd0u32.wrapping_add(cpu.esp); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ebp)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.ebp)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.esi).wrapping_add(cpu.edx.wrapping_mul(4)); cpu.eax = v; }
   { let v = cpu.eax; cpu.push(v); }
@@ -61257,7 +61257,7 @@ pub fn f_110a9e90(cpu: &mut Cpu) {
   cpu.esp = cpu.esp.wrapping_add(4);  return;
  }
  0x110aa675 => {
-  { let v: u16 = cpu.r16(0x3cu32.wrapping_add(cpu.edi)); cpu.edx = (cpu.edx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x3cu32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.edx, v); }
   { cpu.sub16((cpu.edx as u16), (cpu.ebx as u16)); }
   if cpu.zf { pc = 0x110aa6b3; continue; }
   pc = 0x110aa67e; continue;
@@ -61312,15 +61312,15 @@ pub fn f_110aa6c4(cpu: &mut Cpu) {
  loop { match pc {
  0x110aa6c4 => {
   { cpu.push(0x2b); }
-  { let v = cpu.flags() & 0xff; cpu.eax = (cpu.eax & 0xffff00ff) | (v << 8); }
-  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v = cpu.flags() as u8; Cpu::set_high8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u8 = cpu.r8(0x9f32110au32.wrapping_add(cpu.edi)).wrapping_sub((cpu.ebx as u8)); cpu.w8(0x9f32110au32.wrapping_add(cpu.edi), v); }
-  { let v: u8 = cpu.or8((cpu.edx as u8), cpu.r8(0x0u32.wrapping_add(cpu.ecx))); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.or8((cpu.edx as u8), cpu.r8(0x0u32.wrapping_add(cpu.ecx))); Cpu::set_low8(&mut cpu.edx, v); }
   { let v: u32 = cpu.inc32(cpu.esp); cpu.esp = v; }
-  { let v = cpu.flags() & 0xff; cpu.eax = (cpu.eax & 0xffff00ff) | (v << 8); }
-  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v = cpu.flags() as u8; Cpu::set_high8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.edx as u8) | cpu.r8(0x0u32.wrapping_add(cpu.ecx)); Cpu::set_low8(&mut cpu.edx, v); }
   { cpu.sub8((cpu.eax as u8), 0x9fu8); }
-  { let v: u8 = cpu.or8((cpu.edx as u8), cpu.r8(0x0u32.wrapping_add(cpu.ecx))); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.or8((cpu.edx as u8), cpu.r8(0x0u32.wrapping_add(cpu.ecx))); Cpu::set_low8(&mut cpu.edx, v); }
   {  }
   {  }
   {  }
@@ -61456,7 +61456,7 @@ pub fn f_110aa6e0(cpu: &mut Cpu) {
   { let v = cpu.st(0) * cpu.rf32(0x8u32.wrapping_add(cpu.eax)); cpu.set_st(0, v); }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.dec32(cpu.edi); cpu.edi = v; }
-  { let v: u16 = cpu.r16(0xfffffffeu32.wrapping_add(cpu.edx).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xfffffffeu32.wrapping_add(cpu.edx).wrapping_add(cpu.ebp.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v = cpu.rf32(0x28u32.wrapping_add(cpu.esp)); cpu.fpush(v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v = cpu.st(0) + cpu.rf32(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.set_st(0, v); }
@@ -61482,7 +61482,7 @@ pub fn f_110aa6e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x40u32.wrapping_add(cpu.esi)); cpu.edi = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.edi)); cpu.ebp = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.edi)); cpu.edi = v; }
@@ -61490,7 +61490,7 @@ pub fn f_110aa6e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.edx.wrapping_add(0x2u32); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0xfffffffeu32.wrapping_add(cpu.edx).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xfffffffeu32.wrapping_add(cpu.edx).wrapping_add(cpu.ebp.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.dec32(cpu.ebx); cpu.ebx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.eax = v; }
@@ -61719,7 +61719,7 @@ pub fn f_110aa8e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0xcu32.wrapping_add(cpu.esi)); cpu.edi = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.edi.wrapping_add(0x8u32); cpu.edi = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.ebp.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0xc8u32.wrapping_add(cpu.esp); cpu.ecx = v; }
   { let v = 0x2u32; cpu.push(v); }
   { let v = cpu.ecx; cpu.push(v); }
@@ -61800,7 +61800,7 @@ pub fn f_110aa8e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ebx.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ebx.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x98u32.wrapping_add(cpu.esp)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.eax = v; }
@@ -61823,7 +61823,7 @@ pub fn f_110aa8e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x88u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ebx.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ebx.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v = cpu.rf32(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.fpush(v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.eax = v; }
@@ -61840,7 +61840,7 @@ pub fn f_110aa8e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ebx.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ebx.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x38u32.wrapping_add(cpu.esi)); cpu.ecx = v; }
@@ -61853,7 +61853,7 @@ pub fn f_110aa8e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.edx)); cpu.edi = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.edx)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.ebx.wrapping_mul(1))); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.ebx.wrapping_mul(1))); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.ecx.wrapping_mul(2)); cpu.ecx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(4)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.eax)); cpu.edx = v; }
@@ -61919,7 +61919,7 @@ pub fn f_110aa8e0(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ebp.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.esi)); cpu.eax = v; }
@@ -62155,7 +62155,7 @@ pub fn f_110aae60(cpu: &mut Cpu) {
   { let v = cpu.st(0); cpu.wf32(0x2cu32.wrapping_add(cpu.esp), v); cpu.fpop(); }
   { let v = cpu.st(0) * cpu.rf32(0x8u32.wrapping_add(cpu.eax)); cpu.set_st(0, v); }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0xfffffffeu32.wrapping_add(cpu.edx).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xfffffffeu32.wrapping_add(cpu.edx).wrapping_add(cpu.ebp.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v = cpu.rf32(0x28u32.wrapping_add(cpu.esp)); cpu.fpush(v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v = cpu.st(0) + cpu.rf32(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.set_st(0, v); }
@@ -62185,12 +62185,12 @@ pub fn f_110aae60(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.eax)); cpu.ebp = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(1)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v = cpu.rf32(0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.edx.wrapping_mul(4))); cpu.fpush(v); }
   { let v = cpu.st(0) - cpu.rf32(0x0u32.wrapping_add(cpu.ecx)); cpu.set_st(0, v); }
@@ -62206,12 +62206,12 @@ pub fn f_110aae60(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.eax)); cpu.ebp = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(1)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v = cpu.rf32(0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.edx.wrapping_mul(4))); cpu.fpush(v); }
   { let v = cpu.st(0) - cpu.rf32(0x0u32.wrapping_add(cpu.ecx)); cpu.set_st(0, v); }
@@ -62234,7 +62234,7 @@ pub fn f_110aae60(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v = cpu.st(0) * cpu.rf32(0x11176a64u32); cpu.set_st(0, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.edx = v; }
@@ -62248,7 +62248,7 @@ pub fn f_110aae60(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.edx)); cpu.ebp = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.edx)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.ecx = (cpu.ecx & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.ebp.wrapping_mul(1))); Cpu::set_low16(&mut cpu.ecx, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.ecx.wrapping_mul(2)); cpu.ecx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(4)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.eax)); cpu.edx = v; }
@@ -62261,12 +62261,12 @@ pub fn f_110aae60(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.eax)); cpu.ebp = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(1)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x2u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v = cpu.rf32(0x0u32.wrapping_add(cpu.ecx)); cpu.fpush(v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v = cpu.st(0) + cpu.rf32(0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.edx.wrapping_mul(4))); cpu.set_st(0, v); }
@@ -62282,12 +62282,12 @@ pub fn f_110aae60(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.eax)); cpu.ecx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.eax)); cpu.ebp = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.edi.wrapping_mul(1)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edx)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.edx)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v = cpu.rf32(0x0u32.wrapping_add(cpu.ecx)); cpu.fpush(v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v = cpu.st(0) + cpu.rf32(0x0u32.wrapping_add(cpu.ebp).wrapping_add(cpu.edx.wrapping_mul(4))); cpu.set_st(0, v); }
@@ -62326,7 +62326,7 @@ pub fn f_110aae60(cpu: &mut Cpu) {
  0x110ab110 => {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.edi.wrapping_mul(1)); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x18u32.wrapping_add(cpu.eax).wrapping_add(cpu.edi.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x18u32.wrapping_add(cpu.eax).wrapping_add(cpu.edi.wrapping_mul(1))); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.and8((cpu.eax as u8), 0x4u8); }
   if !cpu.zf { pc = 0x110ab1e6; continue; }
   pc = 0x110ab122; continue;
@@ -62336,7 +62336,7 @@ pub fn f_110aae60(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.edx)); cpu.ebp = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.edx)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx).wrapping_add(cpu.ebp.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v = cpu.rf32(0x8u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.fpush(v); }
   { let v = cpu.rf32(0x4u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.fpush(v); }
@@ -62550,7 +62550,7 @@ pub fn f_110ab2a0(cpu: &mut Cpu) {
  0x110ab318 => {
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.ecx.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.ecx.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.edx.wrapping_mul(4)); cpu.ecx = v; }
@@ -62558,7 +62558,7 @@ pub fn f_110ab2a0(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.edx)); cpu.ebx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.edx)); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx).wrapping_add(cpu.edi.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx).wrapping_add(cpu.edi.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v = cpu.rf32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(4))); cpu.fpush(v); }
   { let v = cpu.st(0) - cpu.rf32(0x0u32.wrapping_add(cpu.ecx)); cpu.set_st(0, v); }
@@ -62630,7 +62630,7 @@ pub fn f_110ab2a0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.esp)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.ecx = v; }
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.edx.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edi).wrapping_add(cpu.edx.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = 0x74u32.wrapping_add(cpu.esp); cpu.edx = v; }
   { let v = cpu.rf32(0x68u32.wrapping_add(cpu.esp)); cpu.fpush(v); }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
@@ -62650,7 +62650,7 @@ pub fn f_110ab2a0(cpu: &mut Cpu) {
   { let v: u32 = cpu.eax ^ cpu.eax; cpu.eax = v; }
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.ecx)); cpu.ecx = v; }
-  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.edi.wrapping_mul(1))); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x80u32.wrapping_add(cpu.esp)); cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.eax.wrapping_mul(2)); cpu.eax = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.ecx).wrapping_add(cpu.eax.wrapping_mul(4)); cpu.eax = v; }
@@ -62662,7 +62662,7 @@ pub fn f_110ab2a0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x18u32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = 0x2u32; cpu.edx = v; }
   { let v: u32 = 0x0u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(1)); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x18u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(1))); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x18u32.wrapping_add(cpu.eax).wrapping_add(cpu.ebp.wrapping_mul(1))); Cpu::set_low8(&mut cpu.eax, v); }
   { cpu.and8((cpu.edx as u8), (cpu.eax as u8)); }
   if !cpu.zf { pc = 0x110ab4a7; continue; }
   pc = 0x110ab48e; continue;
@@ -63082,7 +63082,7 @@ pub fn f_110ab8e0(cpu: &mut Cpu) {
  0x110ab905 => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { let v: u32 = cpu.esi; cpu.w32(0x2cu32.wrapping_add(cpu.ebx), v); }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.ebx), v); }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
@@ -63166,7 +63166,7 @@ pub fn f_110ab9a0(cpu: &mut Cpu) {
  0x110ab9c5 => {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ebx)); cpu.eax = v; }
   { let v: u32 = cpu.esi; cpu.w32(0x2cu32.wrapping_add(cpu.ebx), v); }
-  { let v: u8 = (cpu.eax as u8) | 0x8u8; cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8) | 0x8u8; Cpu::set_low8(&mut cpu.eax, v); }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { let v: u32 = cpu.eax; cpu.w32(0x0u32.wrapping_add(cpu.ebx), v); }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
@@ -63402,7 +63402,7 @@ pub fn f_110abc10(cpu: &mut Cpu) {
  }
  0x110abc2a => {
   { let v: u32 = cpu.xor32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x110abdd0u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x110abdd0u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   pc = cpu.r32(0x110abdbcu32.wrapping_add(cpu.ecx.wrapping_mul(4))); continue;
  }
  0x110abc39 => {
@@ -63487,7 +63487,7 @@ pub fn f_110abc10(cpu: &mut Cpu) {
   pc = 0x110abce2; continue;
  }
  0x110abce2 => {
-  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x4u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   if cpu.zf { pc = 0x110abd1e; continue; }
   pc = 0x110abceb; continue;
@@ -63504,7 +63504,7 @@ pub fn f_110abc10(cpu: &mut Cpu) {
   pc = 0x110abd0e; continue;
  }
  0x110abcfc => {
-  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); cpu.edx = (cpu.edx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x3u32.wrapping_add(cpu.esi)); Cpu::set_low8(&mut cpu.edx, v); }
   { let v = cpu.eax; cpu.push(v); }
   { let v: u8 = (cpu.edx as u8); cpu.w8(0x14u32.wrapping_add(cpu.esp), v); }
   { let v: u32 = cpu.r32(0x14u32.wrapping_add(cpu.esp)); cpu.eax = v; }
@@ -63623,20 +63623,20 @@ pub fn f_110abdbc(cpu: &mut Cpu) {
   { cpu.sub32(cpu.r32(0xabc4511u32.wrapping_add(cpu.edx).wrapping_add(cpu.ecx.wrapping_mul(1))), cpu.edi); }
   { let v: u32 = cpu.adc32(cpu.r32(0x110abdu32.wrapping_add(cpu.esi)), cpu.esi); cpu.w32(0x110abdu32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(1))).wrapping_add(cpu.eax); cpu.w32(0x0u32.wrapping_add(cpu.edx).wrapping_add(cpu.eax.wrapping_mul(1)), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   f_110abdf0(cpu); return;
  }
  _ => { cpu.call(pc); return; }
@@ -63648,21 +63648,21 @@ pub fn f_110abdd0(cpu: &mut Cpu) {
  loop { match pc {
  0x110abdd0 => {
   { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ecx)).wrapping_add((cpu.eax as u8)); cpu.w8(0x0u32.wrapping_add(cpu.ecx), v); }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
-  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); cpu.eax = (cpu.eax & 0xffffff00) | v as u32; }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x2u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = (cpu.eax as u8).wrapping_add(0x4u8); Cpu::set_low8(&mut cpu.eax, v); }
+  { let v: u8 = cpu.add8((cpu.eax as u8), 0x3u8); Cpu::set_low8(&mut cpu.eax, v); }
   f_110abdf0(cpu); return;
  }
  _ => { cpu.call(pc); return; }
@@ -64264,12 +64264,12 @@ pub fn f_110ac2b0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x8au32.wrapping_add(cpu.esi)); cpu.eax = v; }
   { let v: u32 = cpu.pop(); cpu.edi = v; }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.eax)); cpu.edx = v; }
-  { let v: u8 = ((cpu.edx >> 8) as u8) & 0xefu8; cpu.edx = (cpu.edx & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.edx >> 8) as u8) & 0xefu8; Cpu::set_high8(&mut cpu.edx, v); }
   { let v: u32 = cpu.edx; cpu.w32(0x4u32.wrapping_add(cpu.eax), v); }
   { let v: u32 = cpu.r32(0x8au32.wrapping_add(cpu.esi)); cpu.esi = v; }
   { let v: u32 = cpu.r32(0x4u32.wrapping_add(cpu.esi)); cpu.edx = v; }
-  { let v: u8 = ((cpu.edx >> 8) as u8) & 0xefu8; cpu.edx = (cpu.edx & 0xffff00ff) | ((v as u32) << 8); }
-  { let v: u8 = cpu.or8(((cpu.edx >> 8) as u8), 0x20u8); cpu.edx = (cpu.edx & 0xffff00ff) | ((v as u32) << 8); }
+  { let v: u8 = ((cpu.edx >> 8) as u8) & 0xefu8; Cpu::set_high8(&mut cpu.edx, v); }
+  { let v: u8 = cpu.or8(((cpu.edx >> 8) as u8), 0x20u8); Cpu::set_high8(&mut cpu.edx, v); }
   { let v: u32 = cpu.edx; cpu.w32(0x4u32.wrapping_add(cpu.esi), v); }
   { let v: u32 = cpu.pop(); cpu.esi = v; }
   { let v: u32 = cpu.pop(); cpu.ebp = v; }
@@ -64291,7 +64291,7 @@ pub fn f_110ac420(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx; cpu.esi = v; }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { let v = cpu.edi; cpu.push(v); }
-  { let v: u16 = cpu.r16(0x84u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x84u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.edx = v; }
   { let v: u32 = cpu.eax & 0xffffu32; cpu.eax = v; }
   { let v = cpu.eax; cpu.push(v); }
@@ -66666,7 +66666,7 @@ pub fn f_110ad3f0(cpu: &mut Cpu) {
   { let v: u32 = cpu.ecx ^ cpu.ecx; cpu.ecx = v; }
   { cpu.sub32(cpu.edi, cpu.edx); }
   { let v: u32 = cpu.r32(0x74u32.wrapping_add(cpu.eax)); cpu.edx = v; }
-  { let v: u8 = (!cpu.zf) as u8; cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = (!cpu.zf) as u8; Cpu::set_low8(&mut cpu.ecx, v); }
   { let v: u32 = cpu.r32(0x10u32.wrapping_add(cpu.edx)); cpu.eax = v; }
   { let v: u32 = cpu.ebp ^ cpu.ebp; cpu.ebp = v; }
   { cpu.and32(cpu.eax, cpu.eax); }
@@ -66812,7 +66812,7 @@ pub fn f_110adcf0(cpu: &mut Cpu) {
  }
  0x110add0a => {
   { let v: u32 = cpu.xor32(cpu.ecx, cpu.ecx); cpu.ecx = v; }
-  { let v: u8 = cpu.r8(0x110addc4u32.wrapping_add(cpu.eax)); cpu.ecx = (cpu.ecx & 0xffffff00) | v as u32; }
+  { let v: u8 = cpu.r8(0x110addc4u32.wrapping_add(cpu.eax)); Cpu::set_low8(&mut cpu.ecx, v); }
   pc = cpu.r32(0x110addacu32.wrapping_add(cpu.ecx.wrapping_mul(4))); continue;
  }
  0x110add19 => {
@@ -66988,7 +66988,7 @@ pub fn f_110addf0(cpu: &mut Cpu) {
   { let v: u32 = cpu.r32(0x0u32.wrapping_add(cpu.ecx)); cpu.eax = v; }
   { let v = cpu.edx; cpu.push(v); }
   let t = cpu.r32(0x4u32.wrapping_add(cpu.eax)); cpu.push(0x110ade2c); cpu.call(t);
-  { let v: u16 = cpu.r16(0x10u32.wrapping_add(cpu.edi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0x10u32.wrapping_add(cpu.edi)); Cpu::set_low16(&mut cpu.eax, v); }
   { let v: u32 = cpu.r32(0x11185664u32); cpu.ecx = v; }
   { cpu.and16((cpu.eax as u16), (cpu.eax as u16)); }
   { let v: u32 = 0x78u32.wrapping_add(cpu.ecx); cpu.esi = v; }
@@ -67217,7 +67217,7 @@ pub fn f_110adf00(cpu: &mut Cpu) {
  }
  0x110ae06f => {
   { let v: u32 = cpu.r32(0x11185664u32); cpu.edx = v; }
-  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.esi)); cpu.eax = (cpu.eax & 0xffff0000) | v as u32; }
+  { let v: u16 = cpu.r16(0xc8u32.wrapping_add(cpu.esi)); Cpu::set_low16(&mut cpu.eax, v); }
   { cpu.sub16((cpu.eax as u16), (cpu.ebx as u16)); }
   { let v: u32 = 0x78u32.wrapping_add(cpu.edx); cpu.edi = v; }
   if cpu.zf { pc = 0x110ae08c; continue; }

@@ -532,9 +532,7 @@ pub fn find(name: &str) -> Option<GuestFn> {
             if wanted != 0 {
                 wanted
             } else {
-                let at = cpu.host.virtual_next;
-                cpu.host.virtual_next = (at + size + 0xffff) & !0xffff;
-                at
+                cpu.allocate_virtual(size)
             }
         }
         "VirtualFree" 3 |_cpu| { 1 }
@@ -580,8 +578,8 @@ pub fn find(name: &str) -> Option<GuestFn> {
         "IsBadCodePtr" 1 |_cpu| { 0 }
         "Sleep" 1 |cpu| { super::sleep(cpu, std::time::Duration::from_millis(cpu.arg(0) as u64)); 0 }
         "Beep" 2 |_cpu| { 1 }
-        "ExitProcess" 1 |cpu| { println!("the game exited with code {}", cpu.arg(0)); end_now(cpu.arg(0)) }
-        "TerminateProcess" 2 |cpu| { println!("the game ended itself with code {}", cpu.arg(1)); end_now(cpu.arg(1)) }
+        "ExitProcess" 1 |cpu| { super::patch445::say(&format!("the game exited with code {}", cpu.arg(0))); end_now(cpu.arg(0)) }
+        "TerminateProcess" 2 |cpu| { super::patch445::say(&format!("the game ended itself with code {}", cpu.arg(1))); end_now(cpu.arg(1)) }
 
         "GetTickCount" 0 |cpu| { tick_count(cpu) }
         "GetLocalTime" 1 |cpu| { let at = cpu.arg(0); write_system_time(cpu, at, now()); 0 }

@@ -1,0 +1,13 @@
+tab: Graphics
+row: Display | < Window >
+row: VSync | < Off >
+row: Anti-aliasing | < Off >
+row: Bump mapping | < On >
+row: Unstretched map | < On >
+row: Scaled menus | < On >
+row: Scaled HUD | < On >
+row: Adjusted widescreen (no cut-off) | < On >
+row: Start game | 
+row: Quit | 
+footer: LB/RB or Q/E: change tab
+footer: Arrows/d-pad, Enter/A, Esc: back

@@ -335,7 +335,12 @@ impl Cpu {
                 println!("{} {arguments:x?} from {:#x}", host.name, self.r32(self.esp));
             }
             match host.function {
-                Some(function) => function(self),
+                Some(function) => {
+                    function(self);
+                    if self.host.script.scripted {
+                        crate::host::asked::returned(&self.imports[(address - IMPORT_BASE) as usize].name);
+                    }
+                }
                 None => panic!("the runtime doesn't have {} yet", host.name),
             }
             return;
@@ -458,7 +463,30 @@ impl Cpu {
     }
     #[inline(always)]
     pub fn set_ax(&mut self, value: u16) {
-        self.eax = (self.eax & 0xffff_0000) | value as u32;
+        Self::set_low16(&mut self.eax, value);
+    }
+
+    /// Writes `bl` of `ebx`, and so on, for translated code.
+    ///
+    /// This writes the byte itself, not `ebx & 0xffffff00 | value`. From
+    /// opt-level 1 up, rustc 1.88 (LLVM 20.1.5) compiles `cmp bl, 0;
+    /// mov bl, [ebx]` in that form to a store of the zero-extended byte over
+    /// all of `ebx`: its x86 back end drops the mask when the loaded value's
+    /// address is the register itself. The same with 16 bits. Every target of
+    /// ours is little-endian, so the low byte is the first.
+    #[inline(always)]
+    pub fn set_low8(register: &mut u32, value: u8) {
+        unsafe { (register as *mut u32 as *mut u8).write(value) }
+    }
+    /// Writes `bh` of `ebx`, and so on. See `set_low8`.
+    #[inline(always)]
+    pub fn set_high8(register: &mut u32, value: u8) {
+        unsafe { (register as *mut u32 as *mut u8).add(1).write(value) }
+    }
+    /// Writes `bx` of `ebx`, and so on. See `set_low8`.
+    #[inline(always)]
+    pub fn set_low16(register: &mut u32, value: u16) {
+        unsafe { (register as *mut u32 as *mut u16).write(value) }
     }
 
     pub fn shld32(&mut self, a: u32, b: u32, count: u32) -> u32 {
@@ -749,5 +777,47 @@ impl Cpu {
         } else {
             (0x543, 0, 0x1bf, 0)
         };
+    }
+}
+
+/// Translated code that loads part of a register through that register, as the
+/// recompiler writes it. The runtime is compiled with full optimisation in the
+/// tests too, which is what goes wrong without `Cpu::set_low8`.
+#[cfg(test)]
+mod partial_register_tests {
+    use super::*;
+
+    const AT: u32 = 0x0020_0040;
+
+    // cmp bl, 0; mov bl, [ebx]
+    #[inline(never)]
+    fn load_low_byte(cpu: &mut Cpu) {
+        { cpu.sub8((cpu.ebx as u8), 0x0u8); }
+        { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ebx)); Cpu::set_low8(&mut cpu.ebx, v); }
+    }
+
+    // cmp bl, 0; mov bh, [ebx]
+    #[inline(never)]
+    fn load_high_byte(cpu: &mut Cpu) {
+        { cpu.sub8((cpu.ebx as u8), 0x0u8); }
+        { let v: u8 = cpu.r8(0x0u32.wrapping_add(cpu.ebx)); Cpu::set_high8(&mut cpu.ebx, v); }
+    }
+
+    // cmp bx, 0; mov bx, [ebx]
+    #[inline(never)]
+    fn load_word(cpu: &mut Cpu) {
+        { cpu.sub16((cpu.ebx as u16), 0x0u16); }
+        { let v: u16 = cpu.r16(0x0u32.wrapping_add(cpu.ebx)); Cpu::set_low16(&mut cpu.ebx, v); }
+    }
+
+    #[test]
+    fn loading_part_of_a_register_through_itself_keeps_the_rest() {
+        let mut cpu = test_cpu();
+        cpu.w16(AT, 0x5a7c);
+        for (load, right) in [(load_low_byte as fn(&mut Cpu), 0x0020_007c), (load_high_byte, 0x0020_7c40), (load_word, 0x0020_5a7c)] {
+            cpu.ebx = AT;
+            load(std::hint::black_box(&mut cpu));
+            assert_eq!(cpu.ebx, right, "{:#x} instead of {right:#x}", cpu.ebx);
+        }
     }
 }

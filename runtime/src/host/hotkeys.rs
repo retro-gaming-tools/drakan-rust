@@ -188,9 +188,43 @@ pub fn display_name(key: u32) -> String {
     }
 }
 
+/// The chosen keys are one global list, and the tests run in parallel: a test that sets, resets
+/// or reads them holds this lock, or another one changes the list under it (found in Discworld
+/// Noir, 2026-12-20). A test that loads or saves the launcher's settings must hold it too, as
+/// that reads and sets the list.
+#[cfg(test)]
+pub(crate) fn list_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LIST: Mutex<()> = Mutex::new(());
+    // A test that failed while holding it must not fail every other one too.
+    LIST.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tests_that_change_the_list_do_not_disturb_each_other() {
+        // The swap of `keys_never_share_and_save` on four threads at once, many times: with
+        // the lock each one sees only its own changes (seen failing without it).
+        let threads: Vec<_> = (0..4)
+            .map(|_| {
+                std::thread::spawn(|| {
+                    for _ in 0..300 {
+                        let _list = list_lock();
+                        reset();
+                        set(STATS, f(11));
+                        assert_eq!((key(STATS), key(FULLSCREEN)), (f(11), f(10)));
+                        reset();
+                        assert_eq!((key(STATS), key(FULLSCREEN)), (f(10), f(11)));
+                    }
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().unwrap();
+        }
+    }
 
     #[test]
     fn vsync_has_its_own_key() {
@@ -237,6 +271,7 @@ mod tests {
 
     #[test]
     fn a_controller_button_is_a_hotkey() {
+        let _list = list_lock();
         reset();
         set(FULLSCREEN, pad(4));
         assert_eq!(action(pad(4)), Some(FULLSCREEN));
@@ -250,6 +285,7 @@ mod tests {
 
     #[test]
     fn a_hotkey_can_be_turned_off() {
+        let _list = list_lock();
         reset();
         set(FULLSCREEN, NONE);
         set(STATS, NONE);
@@ -265,6 +301,7 @@ mod tests {
 
     #[test]
     fn keys_never_share_and_save() {
+        let _list = list_lock();
         reset();
         // Giving the frame counter the fullscreen key swaps the two.
         set(STATS, f(11));

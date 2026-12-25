@@ -534,6 +534,9 @@ impl Input {
 }
 
 macro_rules! method {
+    ($offset:expr, $arguments:expr, |_cpu| $body:block) => {
+        ($offset, $arguments, (|cpu: &mut Cpu| { let result: u32 = $body; cpu.finish(crate::host::asked::constant(result), $arguments); }) as GuestFn)
+    };
     ($offset:expr, $arguments:expr, |$cpu:ident| $body:block) => {
         ($offset, $arguments, (|$cpu: &mut Cpu| { let result: u32 = $body; $cpu.finish(result, $arguments); }) as GuestFn)
     };

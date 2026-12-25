@@ -17,6 +17,12 @@
 //! visibility data for 200%; the stock ones don't, so geometry may pop in above 100%
 //! there (AiO says the same of its `IgnoreMaxFogDepth`).
 //!
+//! The label beside the bar ran one percent low (user, 2026-12-20: "39% to 199%"): the page
+//! (0x101422bf) reads the bar's value (0x101342f0), multiplies it by 3.3333333 and cuts the
+//! decimals off, so 12 gives 39.9999 and shows as 39%, in the original too. That one reading
+//! gets half a percent more here, which rounds the label; the distance itself is read
+//! elsewhere and stays.
+//!
 //! The game's own keys that step the distance (commands 0x4053 and 0x4054, not bound
 //! in the default `Drakan.cfg`) stop at 30 in the game's code.
 
@@ -65,9 +71,43 @@ pub fn f_11016fc0(cpu: &mut Cpu) {
     o_11016fc0(cpu)
 }
 
+/// The game's factor from the bar's value to the label's percent, whose decimals it cuts off.
+const LABEL_FACTOR: f32 = 3.333_333_3;
+/// Where 0x101342f0 returns to when the label asks for the value.
+const LABEL_READS_THE_BAR: u32 = 0x1114_22c4;
+
+/// The bar's value as handed to the label: half a percent more, so that cutting rounds.
+pub fn label_value(value: f64) -> f64 {
+    value + 0.5 / LABEL_FACTOR as f64
+}
+
+/// Reads a slider's value (thiscall, returned on the FPU stack).
+pub fn f_111342f0(cpu: &mut Cpu) {
+    let for_the_label = cpu.r32(cpu.esp) == LABEL_READS_THE_BAR;
+    o_111342f0(cpu);
+    if for_the_label {
+        let value = cpu.st(0);
+        cpu.set_st(0, label_value(value));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The label's percent as the game works it out.
+    fn shown(value: f64) -> i32 {
+        (label_value(value) * LABEL_FACTOR as f64) as i32
+    }
+
+    #[test]
+    fn the_label_shows_the_whole_percent() {
+        assert_eq!([12.0, 24.0, 30.0, 60.0].map(shown), [40, 80, 100, 200]);
+        // Every step of the bar, rounded.
+        for value in 12..=60 {
+            assert_eq!(shown(value as f64), (value as f64 * 10.0 / 3.0).round() as i32, "{value}");
+        }
+    }
 
     #[test]
     fn the_bar_reaches_200_percent_only_for_the_fog_bar() {

@@ -344,9 +344,10 @@ fn write_to(i: &Instruction, operand: u32, value: &str) -> String {
             let full = register32(register);
             match register.size() {
                 4 => format!("let v: u32 = {value}; {full} = v;"),
-                2 => format!("let v: u16 = {value}; {full} = ({full} & 0xffff0000) | v as u32;"),
-                _ if high_byte(register) => format!("let v: u8 = {value}; {full} = ({full} & 0xffff00ff) | ((v as u32) << 8);"),
-                _ => format!("let v: u8 = {value}; {full} = ({full} & 0xffffff00) | v as u32;"),
+                // Not `full & mask | v`, which the compiler gets wrong: see `Cpu::set_low8`.
+                2 => format!("let v: u16 = {value}; Cpu::set_low16(&mut {full}, v);"),
+                _ if high_byte(register) => format!("let v: u8 = {value}; Cpu::set_high8(&mut {full}, v);"),
+                _ => format!("let v: u8 = {value}; Cpu::set_low8(&mut {full}, v);"),
             }
         }
         _ => {
@@ -427,7 +428,7 @@ fn translate(i: &Instruction, live: u32) -> Option<String> {
         M::Pop if i.op_kind(0) == OpKind::Register && i.op0_register().is_segment_register() => "cpu.pop();".to_string(),
         M::Push if size == 4 || i.op_kind(0) != OpKind::Memory && i.op_kind(0) != OpKind::Register => format!("let v = {}; cpu.push(v);", read(i, 0, 4)),
         M::Pop if size == 4 => write_to(i, 0, "cpu.pop()"),
-        M::Xlatb => "let at = cpu.ebx.wrapping_add(cpu.eax & 0xff); cpu.eax = (cpu.eax & 0xffffff00) | cpu.r8(at) as u32;".to_string(),
+        M::Xlatb => "let at = cpu.ebx.wrapping_add(cpu.eax & 0xff); let v = cpu.r8(at); Cpu::set_low8(&mut cpu.eax, v);".to_string(),
         M::Sal => shift("shl"),
         M::Pushad => "cpu.pushad();".to_string(),
         M::Popad => "cpu.popad();".to_string(),
@@ -492,7 +493,7 @@ fn translate(i: &Instruction, live: u32) -> Option<String> {
         M::Cdq => "cpu.edx = ((cpu.eax as i32) >> 31) as u32;".to_string(),
         M::Cwde => "cpu.eax = cpu.eax as u16 as i16 as i32 as u32;".to_string(),
         M::Cbw => "let v = cpu.eax as u8 as i8 as i16 as u16; cpu.set_ax(v);".to_string(),
-        M::Cwd => "cpu.edx = (cpu.edx & 0xffff0000) | (((cpu.eax as u16 as i16) >> 15) as u16 as u32);".to_string(),
+        M::Cwd => "let v = ((cpu.eax as u16 as i16) >> 15) as u16; Cpu::set_low16(&mut cpu.edx, v);".to_string(),
         M::Leave => "cpu.esp = cpu.ebp; cpu.ebp = cpu.pop();".to_string(),
         M::Nop | M::Fnop | M::Wait => String::new(),
         M::Bswap => write_to(i, 0, &format!("{}.swap_bytes()", read(i, 0, 4))),
@@ -522,7 +523,7 @@ fn translate(i: &Instruction, live: u32) -> Option<String> {
             )
         }
         M::Sahf => "let v = (cpu.eax >> 8) & 0xff; let d = cpu.df; let o = cpu.of; cpu.set_flags(v); cpu.df = d; cpu.of = o;".to_string(),
-        M::Lahf => "let v = cpu.flags() & 0xff; cpu.eax = (cpu.eax & 0xffff00ff) | (v << 8);".to_string(),
+        M::Lahf => "let v = cpu.flags() as u8; Cpu::set_high8(&mut cpu.eax, v);".to_string(),
         M::Cld => "cpu.df = false;".to_string(),
         M::Std => "cpu.df = true;".to_string(),
         M::Clc => "cpu.cf = false;".to_string(),
@@ -708,4 +709,34 @@ fn fpu(i: &Instruction) -> Option<String> {
         M::Fninit => "cpu.top = 0; cpu.fpu_control = 0x37f;".to_string(),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use iced_x86::{Decoder, DecoderOptions};
+
+    /// The Rust for one instruction.
+    fn lifted(bytes: &[u8]) -> String {
+        let instruction = Decoder::with_ip(32, bytes, 0x1000, DecoderOptions::NONE).decode();
+        translate(&instruction, 0).expect("a translated instruction")
+    }
+
+    #[test]
+    fn part_of_a_register_is_written_as_such_never_merged_with_a_mask() {
+        // The compiler loses the rest of the register in `ebx & mask | loaded`
+        // (see `Cpu::set_low8` in the runtime), so no instruction may use it.
+        for (bytes, name, helper) in [
+            (&[0x8a, 0x1b][..], "mov bl, [ebx]", "Cpu::set_low8(&mut cpu.ebx, v)"),
+            (&[0x8a, 0x3b][..], "mov bh, [ebx]", "Cpu::set_high8(&mut cpu.ebx, v)"),
+            (&[0x66, 0x8b, 0x1b][..], "mov bx, [ebx]", "Cpu::set_low16(&mut cpu.ebx, v)"),
+            (&[0xd7][..], "xlatb", "Cpu::set_low8(&mut cpu.eax, v)"),
+            (&[0x66, 0x99][..], "cwd", "Cpu::set_low16(&mut cpu.edx, v)"),
+            (&[0x9f][..], "lahf", "Cpu::set_high8(&mut cpu.eax, v)"),
+        ] {
+            let rust = lifted(bytes);
+            assert!(rust.contains(helper), "{name}: {rust}");
+            assert!(!rust.contains("0xffff"), "{name}: {rust}");
+        }
+    }
 }

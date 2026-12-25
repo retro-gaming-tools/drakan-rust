@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.80-beta (2026-12-25)
+
+- The *Brightness/Gamma* bar in the game's Options > Graphics page works, in a window too; it was greyed out before. The game's own default of 1.20 takes effect now, so the picture is a little brighter than in 0.70-beta: set the bar to 1.00 for the old look.
+- With anti-aliasing on, there is no thin dark line along the top and left edges of the picture any more.
+- With anti-aliasing on, there are no light marks after the letters in the menus any more.
+- A sound that starts right after loading a game keeps its beginning.
+- The label of the *Max Fog Distance* bar shows the right percent, 40% to 200%, instead of 39% to 199%.
+- New players start with *Texture Quality* on High; it was on the lowest setting. Settings you have already saved stay as they are.
+- The game's own error messages are in the log (`drakan-rust.log`), which helps with bug reports.
+- Disc images made by Alcohol 120% with subchannel data can be read.
+
 ## 0.70-beta (2026-12-20)
 
 - Game folders with UCyborg's unofficial AiO patch (2.174) or the Community Patch (155.07), and repacks that contain them, start now. The port uses such a folder as it is and never changes the patch's program files; it runs its own translation of patch 445 with the patch's data, so the patches' changes to the program itself aren't active, apart from the crash fixes below.

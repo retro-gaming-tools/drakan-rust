@@ -10,6 +10,7 @@ pub mod disc;
 pub mod dmusic;
 mod extra;
 pub mod gamepad;
+pub(crate) mod gamma;
 pub(crate) mod gl;
 pub mod glide;
 pub mod hotkeys;
@@ -17,6 +18,7 @@ pub mod hud_layout;
 mod glide_gl;
 mod glide_raster;
 mod installshield;
+pub mod asked;
 mod kernel32;
 pub mod launcher;
 mod other;
@@ -41,6 +43,7 @@ macro_rules! table {
             $($key => Some((|$cpu: &mut Cpu| {
                 let body = |$cpu: &mut Cpu| -> u32 { $body };
                 let result = body($cpu);
+                let result = if stringify!($cpu) == "_cpu" { crate::host::asked::constant(result) } else { result };
                 $cpu.finish(result, $arguments);
             }) as GuestFn),)*
             _ => None,
@@ -275,6 +278,8 @@ pub struct Search {
 
 const HEAP_START: u32 = 0x2000_0000;
 const VIRTUAL_START: u32 = 0x6000_0000;
+/// Where `VirtualAlloc`'s memory ends: the stack lies above it.
+const VIRTUAL_END: u32 = 0x6f00_0000;
 /// How many freed heap blocks wait before they're handed out again.
 const HEAP_QUARANTINE: usize = 4096;
 /// Freed blocks of this size and up (pixels, samples) wait in a queue of their own...
@@ -553,6 +558,19 @@ impl Cpu {
             d3d::held(self),
             self.host.audio.held()
         )
+    }
+
+    /// Whole 64 KiB of fresh address space, for `VirtualAlloc` with no address wished for.
+    /// 0, logged, when there isn't that much: a size near 4 GiB wrapped the next free
+    /// address, so later requests got memory already handed out.
+    pub fn allocate_virtual(&mut self, size: u32) -> u32 {
+        let at = self.host.virtual_next;
+        let Some(next) = at.checked_add(size).and_then(|end| end.checked_add(0xffff)).map(|end| end & !0xffff).filter(|&next| next <= VIRTUAL_END) else {
+            self.refuse(size);
+            return 0;
+        };
+        self.host.virtual_next = next;
+        at
     }
 
     /// The game's heap. Each block has a 16-byte header: its size (rounded to 16), the size
@@ -952,5 +970,17 @@ mod tests {
         assert_eq!(cpu.host.heap_next, top);
         let after = cpu.allocate(16);
         assert!(after > before && after != 0);
+    }
+
+    /// The same for VirtualAlloc, whose next address wrapped: the request after a huge one
+    /// got memory the game already had (found in Discworld Noir's copy, 2026-12-23).
+    #[test]
+    fn a_virtual_request_too_big_fails_and_the_next_one_is_new_memory() {
+        let mut cpu = test_cpu();
+        let first = cpu.allocate_virtual(0x1_2345);
+        for size in [u32::MAX, 0xa000_0000, super::VIRTUAL_END - super::VIRTUAL_START] {
+            assert_eq!(cpu.allocate_virtual(size), 0, "{size:#x}");
+        }
+        assert_eq!(cpu.allocate_virtual(0x1000), first + 0x2_0000);
     }
 }

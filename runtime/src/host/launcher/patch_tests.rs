@@ -11,6 +11,8 @@ struct Player {
     game: Game,
     settings: Settings,
     choice: Choice,
+    /// Saving and loading settings reads and sets the hotkeys, which other tests change.
+    _hotkeys: std::sync::MutexGuard<'static, ()>,
 }
 
 fn settings() -> Settings {
@@ -34,6 +36,7 @@ fn settings() -> Settings {
 
 impl Player {
     fn new() -> Player {
+        let _hotkeys = hotkeys::list_lock();
         let world = World::new();
         recomp_host::settings::set_program_folder_for_tests(Some(world.beside.clone()));
         let module = |file: &'static str, contents: &[&str]| {
@@ -65,7 +68,7 @@ impl Player {
             theme: "",
         };
         let choice = Choice::of(&game, &world.installer, "");
-        Player { world, game, settings: settings(), choice }
+        Player { world, game, settings: settings(), choice, _hotkeys }
     }
 
     /// What the launcher does with a picked or dropped path.
@@ -308,4 +311,22 @@ fn patch_texts_fit() {
         }
     }
     assert!(font::SMALL.text_width(patch445::DOWNLOAD) <= WIDTH - 2.0 * MARGIN);
+}
+
+/// Settings are saved and loaded with the hotkeys, one list for all tests: a player here waits
+/// for a test that has changed it, and doesn't save that test's keys and load them later.
+#[test]
+fn a_player_waits_for_the_list_of_hotkeys() {
+    let changed = hotkeys::list_lock();
+    let (done, finished) = std::sync::mpsc::channel();
+    let other = std::thread::spawn(move || {
+        let mut player = Player::new();
+        save(&player.game, &player.settings);
+        player.next_launch();
+        done.send(()).unwrap();
+    });
+    assert!(finished.recv_timeout(std::time::Duration::from_millis(300)).is_err(), "it didn't wait");
+    drop(changed);
+    other.join().unwrap();
+    assert!(finished.recv().is_ok());
 }

@@ -1,0 +1,10 @@
+tab: Sound
+row: 3D sound | < On >
+row: EAX | < On >
+row: A3D | < On >
+row: Speakers | < Stereo >
+row: Speaker test... | 
+row: Start game | 
+row: Quit | 
+footer: Kept when you start or quit
+footer: Arrows/d-pad, Enter/A, Esc: back

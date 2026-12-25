@@ -15,6 +15,7 @@
 //! `src/ddraw/d3d6/d3d6_device.cpp`, zlib licence) was read as a reference;
 //! no code is taken from it.
 
+use super::gamma::Ramp;
 use super::gl::{self, Gl};
 use crate::cpu::{Cpu, GuestFn};
 use std::collections::HashMap;
@@ -22,6 +23,7 @@ use std::ffi::c_void;
 
 const OK: u32 = 0;
 const E_NOINTERFACE: u32 = 0x8000_4002;
+const E_INVALIDARG: u32 = 0x8007_0057;
 const DDERR_NOTFOUND: u32 = 0x8876_00ff;
 const DDERR_INVALIDPARAMS: u32 = 0x8007_0057;
 const ENUM_CONTINUE: u32 = 1;
@@ -73,6 +75,7 @@ const IID_DIRECT3D2: u32 = 0x6aae_1ec1;
 const IID_DIRECT3D3: u32 = 0xbb22_3240;
 const IID_TEXTURE: u32 = 0x2cdc_d9e0;
 const IID_TEXTURE2: u32 = 0x93281502;
+const IID_GAMMA_CONTROL: u32 = 0x69c1_1c3e;
 
 /// A pixel layout, from DDPIXELFORMAT.
 #[derive(Clone, Copy, Default, PartialEq, Debug)]
@@ -350,6 +353,8 @@ pub struct D3d {
     freed: u64,
     /// See `set_depth_area`.
     depth_area: Option<[i32; 4]>,
+    /// The gamma ramp the game set. None while it changes nothing.
+    gamma: Option<Ramp>,
 }
 
 fn identity() -> [f32; 16] {
@@ -407,6 +412,7 @@ impl D3d {
             shown: None,
             freed: 0,
             depth_area: None,
+            gamma: None,
         }
     }
 }
@@ -451,6 +457,9 @@ fn with<T>(cpu: &mut Cpu, work: impl FnOnce(&mut Cpu, &mut D3d) -> T) -> T {
 type Method = (u32, u32, GuestFn);
 
 macro_rules! method {
+    ($offset:expr, $arguments:expr, |_cpu| $body:block) => {
+        ($offset, $arguments, (|cpu: &mut Cpu| { let result: u32 = $body; cpu.finish(crate::host::asked::constant(result), $arguments); }) as GuestFn)
+    };
     ($offset:expr, $arguments:expr, |$cpu:ident| $body:block) => {
         ($offset, $arguments, (|$cpu: &mut Cpu| { let result: u32 = $body; $cpu.finish(result, $arguments); }) as GuestFn)
     };
@@ -545,6 +554,7 @@ fn vtable(cpu: &mut Cpu, name: &'static str) -> u32 {
         "IDirectDraw4" => (32, display_methods(true)),
         "IDirectDrawSurface4" => (48, surface_methods()),
         "IDirectDrawPalette" => (8, palette_methods()),
+        "IDirectDrawGammaControl" => (5, gamma_methods()),
         "IDirectDrawClipper" => (12, clipper_methods()),
         "IDirect3D3" => (12, direct3d_methods()),
         "IDirect3DDevice3" => (48, device_methods()),
@@ -581,6 +591,7 @@ fn query_interface(cpu: &mut Cpu) -> u32 {
             let surface = d3d(cpu).texture_objects.get(&this).copied().unwrap_or(this);
             texture_object(cpu, surface)
         }
+        IID_GAMMA_CONTROL => object(cpu, "IDirectDrawGammaControl"),
         _ => this,
     };
     if found == 0 {
@@ -692,10 +703,12 @@ fn display_caps(cpu: &mut Cpu, at: u32) {
     const CAPS_ZBLTS: u32 = 0x0010_0000;
     const CAPS2_WIDESURFACES: u32 = 0x1000;
     const CAPS2_CANRENDERWINDOWED: u32 = 0x80000;
+    // The game's Options page greys its Brightness/Gamma bar out without it.
+    const CAPS2_PRIMARYGAMMA: u32 = 0x20000;
     let size = cpu.r32(at).max(0x17c);
     cpu.fill(at + 4, size - 4, 0);
     cpu.w32(at + 4, CAPS_3D | CAPS_BLT | CAPS_BLTCOLORFILL | CAPS_BLTSTRETCH | CAPS_COLORKEY | CAPS_ZBLTS);
-    cpu.w32(at + 8, CAPS2_WIDESURFACES | CAPS2_CANRENDERWINDOWED);
+    cpu.w32(at + 8, CAPS2_WIDESURFACES | CAPS2_CANRENDERWINDOWED | CAPS2_PRIMARYGAMMA);
     cpu.w32(at + 0x0c, 0x0000_0001); // CKEYCAPS_DESTBLT ... enough for the game
     cpu.w32(at + 0x10, 0); // FX caps
     cpu.w32(at + 0x18, 0x400 | 0x200 | 0x100); // Z buffer depths 16, 24, 32
@@ -806,6 +819,34 @@ fn palette_methods() -> Vec<Method> {
         }),
     ]);
     methods
+}
+
+/// IDirectDrawGammaControl, which the engine asks the screen's surface for.
+fn gamma_methods() -> Vec<Method> {
+    let mut methods = unknown().to_vec();
+    methods.extend([
+        // GetGammaRamp and SetGammaRamp: flags, then the ramp.
+        method!(0x0c, 3, |cpu| { let at = cpu.arg(2); get_gamma(cpu, at) }),
+        method!(0x10, 3, |cpu| { let at = cpu.arg(2); set_gamma(cpu, at) }),
+    ]);
+    methods
+}
+
+fn get_gamma(cpu: &mut Cpu, at: u32) -> u32 {
+    if at == 0 {
+        return E_INVALIDARG;
+    }
+    d3d(cpu).gamma.clone().unwrap_or_else(Ramp::even).write(cpu, at);
+    OK
+}
+
+fn set_gamma(cpu: &mut Cpu, at: u32) -> u32 {
+    if at == 0 {
+        return E_INVALIDARG;
+    }
+    let ramp = Ramp::read(cpu, at);
+    d3d(cpu).gamma = (!ramp.changes_nothing()).then_some(ramp);
+    OK
 }
 
 fn clipper_methods() -> Vec<Method> {
@@ -1050,7 +1091,9 @@ fn lock(cpu: &mut Cpu) -> u32 {
         return DDERR_INVALIDPARAMS;
     }
     let at = pixels(cpu, this);
+    let scripted = cpu.host.script.scripted;
     with(cpu, |cpu, state| {
+        let mut copied = false;
         // A render target's pixels are on the card: read them back.
         if is_target(&state.surfaces[&this]) {
             state.flush(cpu);
@@ -1058,10 +1101,16 @@ fn lock(cpu: &mut Cpu) -> u32 {
             if let (Some(renderer), Some(target)) = (state.renderer.as_mut(), target) {
                 let surface = &state.surfaces[&this];
                 renderer.read_back(cpu, target, at, surface.pitch, surface.format, surface.width, surface.height);
+                copied = true;
             }
             state.surfaces.get_mut(&this).unwrap().locked_target = true;
         } else if state.surfaces[&this].format.depth {
-            read_depth_back(cpu, state, this, at);
+            copied = read_depth_back(cpu, state, this, at);
+        }
+        if scripted {
+            let surface = &state.surfaces[&this];
+            let kind = if surface.format.depth { "depth surface" } else if is_target(surface) { "render target" } else { "texture or plain surface" };
+            super::asked::read(kind, is_target(surface) || surface.format.depth, copied);
         }
         write_surface_description(cpu, description, &state.surfaces[&this]);
     });
@@ -1075,14 +1124,15 @@ pub fn set_depth_area(cpu: &mut Cpu, area: Option<[i32; 4]>) {
     d3d(cpu).depth_area = area;
 }
 
-/// Copies the card's depth into a locked depth surface's guest memory at `at`.
-fn read_depth_back(cpu: &mut Cpu, state: &mut D3d, object: u32, at: u32) {
-    let Some(target) = state.depth_target(object) else { return };
+/// Copies the card's depth into a locked depth surface's guest memory at `at`; false when
+/// there is none to copy.
+fn read_depth_back(cpu: &mut Cpu, state: &mut D3d, object: u32, at: u32) -> bool {
+    let Some(target) = state.depth_target(object) else { return false };
     let area = state.depth_area;
-    let Some(renderer) = state.renderer.as_mut() else { return };
+    let Some(renderer) = state.renderer.as_mut() else { return false };
     let surface = &state.surfaces[&object];
     let (width, height) = (renderer.targets[target].width.min(surface.width as i32), renderer.targets[target].height.min(surface.height as i32));
-    let Some([left, top, right, bottom]) = area_within(area, width, height) else { return };
+    let Some([left, top, right, bottom]) = area_within(area, width, height) else { return true };
     let mut depths = renderer.read_depth(target, [left, top, right, bottom]).into_iter();
     for y in top..bottom {
         for x in left..right {
@@ -1090,6 +1140,7 @@ fn read_depth_back(cpu: &mut Cpu, state: &mut D3d, object: u32, at: u32) {
             write_pixel(cpu, at + y as u32 * surface.pitch, x as u32, surface.format.bytes(), value);
         }
     }
+    true
 }
 
 /// The part of `area` (everything with `None`) inside a surface, `None` when there is none.
@@ -1409,18 +1460,27 @@ pub fn front_texture(cpu: &Cpu) -> Option<(u32, i32, i32)> {
     Some((target.texture, target.width, target.height))
 }
 
+/// The ramp the window shows that picture through, if the game set one.
+pub(crate) fn gamma(cpu: &Cpu) -> Option<&Ramp> {
+    cpu.host.d3d.as_ref()?.gamma.as_ref()
+}
+
 /// Frames shown so far, for the window to know when there's a new one.
 pub fn frames(cpu: &Cpu) -> Option<u64> {
     cpu.host.d3d.as_ref().filter(|state| state.shown.is_some()).map(|state| state.frames)
 }
 
-/// The picture on screen as RGB, for a screenshot.
+/// The picture on screen as RGB, for a screenshot: with the gamma ramp, as the window shows it.
 pub fn current_frame(cpu: &Cpu) -> Option<(u32, u32, Vec<u8>)> {
     let state = cpu.host.d3d.as_ref()?;
     let renderer = state.renderer.as_ref()?;
     let index = state.shown?;
     let (width, height, pixels) = renderer.read(index);
-    Some((width as u32, height as u32, pixels.iter().flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8]).collect()))
+    let mut pixels: Vec<u8> = pixels.iter().flat_map(|p| [(p >> 16) as u8, (p >> 8) as u8, *p as u8]).collect();
+    if let Some(ramp) = &state.gamma {
+        ramp.apply(&mut pixels);
+    }
+    Some((width as u32, height as u32, pixels))
 }
 
 // ---------------------------------------------------------------- Direct3D
@@ -2169,6 +2229,37 @@ fn span_whole_texels(vertices: &mut [f32], size: [f32; 2]) {
     }
 }
 
+/// Whether a fan's four corners (x, y, z, 1/w) are a sprite: an upright rectangle on the
+/// screen, all at one depth.
+///
+/// Drakan places its sprites on whole numbers, which are pixel centres in Direct3D, so a
+/// sprite's right and lower edges run through the middle of the next pixels. Those aren't
+/// drawn, but some of their samples are inside: with anti-aliasing they'd show a sliver of
+/// what lies beside the sprite in its sheet (light marks after the letters of the Options
+/// page). A sprite's edges are straight anyway, so it's drawn by pixel centres alone.
+fn flat_sprite(corners: &[[f32; 4]; 4]) -> bool {
+    let [a, b, c, d] = corners;
+    let upright = (a[1] == b[1] && b[0] == c[0] && c[1] == d[1] && d[0] == a[0]) || (a[0] == b[0] && b[1] == c[1] && c[0] == d[0] && d[1] == a[1]);
+    upright && corners.iter().all(|corner| corner[2..] == a[2..])
+}
+
+/// Moves the corners that lie on the viewport's left or upper edge half a pixel outwards.
+///
+/// The game cuts its scene off at the viewport's edge itself, at 0, which is the first pixel's
+/// centre in Direct3D. So the scene covers only the inner half of the first column and row.
+/// By pixel centres that's enough, but with anti-aliasing the samples in the outer half were
+/// never drawn: they kept what was there before, a dark line with old snowflakes in it.
+fn reach_viewport_edge(vertices: &mut [f32], edge: [f32; 2]) {
+    const SAME: f32 = 0.01;
+    for vertex in vertices.chunks_mut(FLOATS) {
+        for axis in 0..2 {
+            if (vertex[axis] - edge[axis]).abs() < SAME {
+                vertex[axis] = edge[axis] - 0.5;
+            }
+        }
+    }
+}
+
 fn draw(cpu: &mut Cpu, kind: u32, fvf: u32, vertices: u32, count: u32, indices: Option<u32>) {
     const POINTLIST: u32 = 1;
     const LINELIST: u32 = 2;
@@ -2214,12 +2305,15 @@ fn draw(cpu: &mut Cpu, kind: u32, fvf: u32, vertices: u32, count: u32, indices: 
         _ => return,
     };
     let primitive = match kind { POINTLIST => gl::POINTS, LINELIST | LINESTRIP => gl::LINES, _ => gl::TRIANGLES };
+    let sprite = kind == TRIANGLEFAN && count == 4 && fvf & FVF_POSITION_MASK == FVF_XYZRHW
+        && flat_sprite(&std::array::from_fn(|n| std::array::from_fn(|i| f32::from_bits(cpu.r32(vertex_at(cpu, n as u32) + i as u32 * 4)))));
     with(cpu, |cpu, state| {
         if state.renderer(cpu).is_none() {
             return;
         }
         let Some(target) = state.target_of(state.target) else { return };
         let mut draw_state = state.draw_state(cpu, fvf, primitive, target);
+        draw_state.sprite = sprite;
         let (sharp, zoom) = (state.sharp, state.zoom);
         let texture_size = state.surfaces.get(&state.stages[0].texture).map(|s| [s.width as f32, s.height as f32]);
         let renderer = state.renderer.as_mut().unwrap();
@@ -2230,10 +2324,15 @@ fn draw(cpu: &mut Cpu, kind: u32, fvf: u32, vertices: u32, count: u32, indices: 
             draw_state.viewport = [left, top, right - left, bottom - top, near, far];
         }
         let transformed = draw_state.transformed;
+        let scene_edge = (transformed && !sprite && zoom.is_none() && primitive == gl::TRIANGLES && renderer.samples > 1)
+            .then_some([draw_state.viewport[0], draw_state.viewport[1]]);
         renderer.begin(draw_state);
         let first = renderer.vertices.len();
         for n in order {
             read_vertex(cpu, fvf, vertex_at(cpu, n), &mut renderer.vertices);
+        }
+        if let Some(edge) = scene_edge {
+            reach_viewport_edge(&mut renderer.vertices[first..], edge);
         }
         if let (Some(zoom), true) = (zoom, transformed) {
             if sharp {
@@ -2321,6 +2420,8 @@ pub struct DrawState {
     color_key: bool,
     z_bias: u32,
     sharp: bool,
+    /// Drawn without anti-aliasing: see `flat_sprite`.
+    sprite: bool,
 }
 
 fn multiply(a: &[f32; 16], b: &[f32; 16]) -> [f32; 16] {
@@ -2394,6 +2495,7 @@ impl D3d {
             color_key,
             z_bias: s[47],
             sharp: self.sharp,
+            sprite: false,
         }
     }
 
@@ -3023,7 +3125,11 @@ impl Renderer {
                 }
                 _ => (gl.disable)(gl::CULL_FACE),
             }
+            if state.sprite {
+                (gl.disable)(gl::MULTISAMPLE);
+            }
             (gl.draw_arrays)(state.primitive, 0, (self.vertices.len() / FLOATS) as i32);
+            (gl.enable)(gl::MULTISAMPLE);
             let error = (gl.get_error)();
             if error != 0 {
                 eprintln!("OpenGL error {error:#x} drawing with textures {:?}", state.textures);
@@ -3323,6 +3429,35 @@ mod tests {
     }
 
     #[test]
+    fn the_card_offers_gamma_so_the_games_bar_works() {
+        const AT: u32 = 0x0020_0000;
+        let mut cpu = test_cpu();
+        cpu.w32(AT, 0x17c);
+        display_caps(&mut cpu, AT);
+        // The engine tests exactly these two bits (`Drakan.exe` 0x439b50): gamma, which
+        // turns the bar on, and a calibrated ramp, which it would then ask for.
+        assert_eq!(cpu.r32(AT + 8) & 0x12_0000, 0x2_0000);
+    }
+
+    #[test]
+    fn the_games_gamma_ramp_is_kept_and_put_back() {
+        const FIRST: u32 = 0x0020_0000;
+        const SECOND: u32 = 0x0020_1000;
+        let mut cpu = test_cpu();
+        // As the engine does: it keeps the ramp it found and sets its own.
+        assert_eq!(get_gamma(&mut cpu, FIRST), OK);
+        assert_eq!((cpu.r16(FIRST), cpu.r16(FIRST + 0x1fe), cpu.r16(FIRST + 0x200)), (0, 0xffff, 0));
+        for index in 0..0x300 {
+            cpu.w16(SECOND + index * 2, 0x8000);
+        }
+        assert_eq!(set_gamma(&mut cpu, SECOND), OK);
+        assert_eq!(gamma(&cpu), Some(&Ramp::read(&cpu, SECOND)));
+        assert_eq!(set_gamma(&mut cpu, FIRST), OK);
+        assert_eq!(gamma(&cpu), None);
+        assert_eq!(set_gamma(&mut cpu, 0), E_INVALIDARG);
+    }
+
+    #[test]
     fn the_screen_and_the_target_are_never_freed() {
         let mut cpu = test_cpu();
         let primary = new_surface(&mut cpu, 4, 4, Format::RGB565, CAPS_PRIMARY);
@@ -3457,6 +3592,37 @@ mod tests {
             assert_eq!((quad[TEX0] * 256.0, quad[TEX0 + 1] * 256.0), (first, 125.0));
             assert_eq!((quad[opposite + TEX0] * 256.0, quad[opposite + TEX0 + 1] * 256.0), (last, 113.0));
         }
+    }
+
+    #[test]
+    fn a_sprite_is_an_upright_rectangle_at_one_depth() {
+        let corners = |points: [(f32, f32, f32); 4]| points.map(|(x, y, z)| [x, y, z, 1.0]);
+        let letter = corners([(100.0, 50.0, 0.1), (106.0, 50.0, 0.1), (106.0, 62.0, 0.1), (100.0, 62.0, 0.1)]);
+        assert!(super::flat_sprite(&letter));
+        // The other way round, and mirrored.
+        assert!(super::flat_sprite(&[letter[0], letter[3], letter[2], letter[1]]));
+        assert!(super::flat_sprite(&[letter[1], letter[0], letter[3], letter[2]]));
+        // A turned sprite and parts of the scene keep their smooth edges.
+        assert!(!super::flat_sprite(&corners([(100.0, 50.0, 0.1), (106.0, 51.0, 0.1), (105.0, 62.0, 0.1), (99.0, 61.0, 0.1)])));
+        assert!(!super::flat_sprite(&corners([(100.0, 50.0, 0.1), (106.0, 50.0, 0.2), (106.0, 62.0, 0.2), (100.0, 62.0, 0.1)])));
+        assert!(!super::flat_sprite(&corners([(100.0, 50.0, 0.1), (106.0, 50.0, 0.1), (106.0, 62.0, 0.1), (103.0, 62.0, 0.1)])));
+    }
+
+    #[test]
+    fn the_scene_covers_the_first_column_and_row_whole() {
+        // A triangle the game cut off at the picture's upper left corner. The shader adds half
+        // a pixel, so -0.5 is the picture's very edge.
+        let corners = |points: [(f32, f32); 3], edge: [f32; 2]| {
+            let mut vertices: Vec<f32> = points.iter().flat_map(|&(x, y)| { let mut v = [7.0f32; FLOATS]; (v[0], v[1]) = (x, y); v }).collect();
+            super::reach_viewport_edge(&mut vertices, edge);
+            assert!(vertices.chunks(FLOATS).all(|v| v[2..].iter().all(|&other| other == 7.0)), "only the place changes");
+            vertices.chunks(FLOATS).map(|v| (v[0], v[1])).collect::<Vec<_>>()
+        };
+        assert_eq!(corners([(0.0, 0.0), (640.0, 0.0), (0.0, 480.0)], [0.0, 0.0]), [(-0.5, -0.5), (640.0, -0.5), (-0.5, 480.0)]);
+        // The game's cut isn't always exact, and corners inside the picture stay.
+        assert_eq!(corners([(0.001, 5.0), (0.5, 1.0), (30.0, -0.001)], [0.0, 0.0]), [(-0.5, 5.0), (0.5, 1.0), (30.0, -0.5)]);
+        // A viewport that starts further in.
+        assert_eq!(corners([(100.0, 50.0), (0.0, 0.0), (200.0, 60.0)], [100.0, 50.0]), [(99.5, 49.5), (0.0, 0.0), (200.0, 60.0)]);
     }
 
     #[test]

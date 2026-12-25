@@ -334,7 +334,8 @@ pub fn find_user(name: &str) -> Option<GuestFn> {
         "ReleaseDC" 2 |_cpu| { 1 }
         "FillRect" 3 |_cpu| { 1 }
         "MessageBoxA" 4 |cpu| {
-            println!("message box: {}: {}", cpu.string(cpu.arg(2)), cpu.string(cpu.arg(1)));
+            // In the log too: it's often the game's reason for ending.
+            super::patch445::say(&format!("message box: {}: {}", cpu.string(cpu.arg(2)), cpu.string(cpu.arg(1))));
             1
         }
     }
@@ -375,7 +376,8 @@ pub fn find_gdi(name: &str) -> Option<GuestFn> {
 
 #[cfg(test)]
 mod tests {
-    use super::{system_parameter, take_message};
+    use super::{find_user, system_parameter, take_message};
+    use crate::cpu::test_cpu;
     use std::collections::VecDeque;
 
     const WM_CLOSE: u32 = 0x10;
@@ -384,6 +386,22 @@ mod tests {
 
     fn queue() -> VecDeque<(u32, u32, u32)> {
         VecDeque::from([(WM_KEYDOWN, 1, 0), (WM_CLOSE, 0, 0), (WM_CHAR, 2, 0)])
+    }
+
+    #[test]
+    fn a_message_box_of_the_game_is_in_the_log() {
+        let mut cpu = test_cpu();
+        cpu.esp = cpu.allocate(0x1000) + 0x1000;
+        let (body, title) = (cpu.allocate(100), cpu.allocate(100));
+        cpu.write_string(body, "Cannot find the file");
+        cpu.write_string(title, "Drakan");
+        for argument in [0, title, body, 0, 0] {
+            cpu.push(argument);
+        }
+        find_user("MessageBoxA").unwrap()(&mut cpu);
+        assert_eq!(cpu.eax, 1);
+        let logged = crate::host::patch445::logged();
+        assert_eq!(logged, ["message box: Drakan: Cannot find the file"]);
     }
 
     #[test]

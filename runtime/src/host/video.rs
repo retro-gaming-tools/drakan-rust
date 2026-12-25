@@ -3,6 +3,7 @@
 
 use crate::cpu::Cpu;
 use crate::host::{gamepad, hotkeys};
+use crate::host::gamma::Ramp;
 use crate::host::gl::{self, Cover, Gl};
 use crate::sys;
 use std::collections::VecDeque;
@@ -122,6 +123,9 @@ struct GlScreen {
     hud_texture: u32,
     /// Whether the overlay goes over the picture.
     hud_shown: bool,
+    /// The game's gamma ramp on the card, and the ramp it holds: None shows the picture as it is.
+    ramp_texture: u32,
+    ramp: Option<Ramp>,
     /// The game's screen size, whose shape the picture keeps in the window.
     shape: (c_int, c_int),
     swap: unsafe extern "C" fn(Pointer) -> bool,
@@ -180,6 +184,7 @@ impl GlScreen {
                 return None;
             }
             let (frame, overlay, hud_texture) = (gl.texture(gl::LINEAR), gl.texture(gl::NEAREST), gl.texture(gl::NEAREST));
+            let ramp_texture = gl.texture(gl::LINEAR);
             let screen = GlScreen {
                 gl: Box::leak(Box::new(gl)),
                 cover,
@@ -190,6 +195,8 @@ impl GlScreen {
                 overlay_shown: false,
                 hud_texture,
                 hud_shown: false,
+                ramp_texture,
+                ramp: None,
                 shape: (WIDTH, HEIGHT),
                 swap: symbol(library, "SDL_GL_SwapWindow"),
                 size: symbol(library, "SDL_GetWindowSize"),
@@ -209,6 +216,22 @@ impl GlScreen {
             false
         };
         Some((screen, renderer, vsync))
+    }
+
+    /// Takes over the ramp the game's picture goes through, when it's another one.
+    fn set_ramp(&mut self, ramp: Option<&Ramp>) {
+        if self.ramp.as_ref() == ramp {
+            return;
+        }
+        if let Some(row) = ramp.map(Ramp::row) {
+            let gl = self.gl;
+            unsafe {
+                (gl.active_texture)(gl::TEXTURE0);
+                (gl.bind_texture)(gl::TEXTURE_2D, self.ramp_texture);
+                (gl.tex_image)(gl::TEXTURE_2D, 0, gl::RGBA8 as i32, 256, 1, 0, gl::RGBA, gl::UNSIGNED_BYTE, row.as_ptr() as *const c_void);
+            }
+        }
+        self.ramp = ramp.cloned();
     }
 
     /// Where the picture is in a window of this size: x, y, width and height.
@@ -603,7 +626,8 @@ impl Video {
             let (x, y, width, height) = screen.area(self.window, true);
             (gl.viewport)(x, y, width, height);
             if screen.shown != 0 {
-                screen.cover.draw(gl, screen.shown, true, false);
+                let ramp = screen.ramp.is_some().then_some(screen.ramp_texture);
+                screen.cover.draw_ramped(gl, screen.shown, true, false, ramp);
             }
             if overlay {
                 (screen.flush)(self.renderer);
@@ -1148,6 +1172,7 @@ pub fn pump(cpu: &mut Cpu) {
                 }
                 if let Some(screen) = video.gl.as_mut() {
                     screen.hud_shown = hud.is_some();
+                    screen.set_ramp(crate::host::d3d::gamma(cpu));
                 }
                 video.present_gl(picture, false);
                 cpu.host.presented += started.elapsed().as_secs_f64();

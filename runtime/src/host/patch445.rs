@@ -384,9 +384,29 @@ fn write_log(folders: impl Iterator<Item = Option<PathBuf>>, heading: &str, play
 /// Adds a line to the log from outside the installer, such as the
 /// loader's file checks. Does nothing before an `Installer::new`.
 pub(crate) fn log_line(text: &str) {
+    #[cfg(test)]
+    LOGGED.with(|logged| logged.borrow_mut().push(text.to_string()));
     let Some((folder, heading, title)) = TARGET.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).clone() else { return };
     let folders = std::iter::once(Some(folder)).chain(std::iter::once_with(|| launcher::settings_folder(&title)));
     write_log(folders, &heading, None, text);
+}
+
+/// Prints a line and adds it to the log too, for what a player's log should tell, such as why
+/// the game ended.
+pub fn say(text: &str) {
+    println!("{text}");
+    log_line(text);
+}
+
+#[cfg(test)]
+thread_local! {
+    static LOGGED: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// For tests: what this test's thread logged.
+#[cfg(test)]
+pub fn logged() -> Vec<String> {
+    LOGGED.with(|logged| logged.borrow().clone())
 }
 
 impl Installer {

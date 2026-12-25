@@ -1,0 +1,13 @@
+tab: Main
+title: DRAKAN: ORDER OF THE FLAME
+tabs: Main, Graphics, Sound, Hotkeys, Advanced
+status: Found: patch 445, on disc
+theme: style=ornate;background=261c12;panel=1a2236;selected=2a4a2a;border=b48c4c;text=ffffff;value=ffe6a8;good=a8d4ff;bad=ffb050;dim=d0c4ac;warning=ffd870
+row: Choose folder... | 
+row: Choose a disc image or game file | 
+row: Player-made levels (developer mode) | < Off >
+row: Violence | < Blood and gibs >
+row: Start game | 
+row: Quit | 
+footer: Drop a disc image or folder here
+footer: Arrows/d-pad, Enter/A, Esc to quit

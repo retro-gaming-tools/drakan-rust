@@ -45,6 +45,7 @@ pub const DEPTH_BUFFER_BIT: u32 = 0x100;
 pub const BLEND: u32 = 0x0be2;
 pub const DEPTH_TEST: u32 = 0x0b71;
 pub const SCISSOR_TEST: u32 = 0x0c11;
+pub const MULTISAMPLE: u32 = 0x809d;
 pub const ZERO: u32 = 0;
 pub const ONE: u32 = 1;
 pub const SRC_COLOR: u32 = 0x300;
@@ -300,16 +301,24 @@ void main() {
 ";
 
 /// Copies a texture. With `u_key`, texels of the marker colour are left out,
-/// which is how 2D written to the frame buffer goes over 3D.
+/// which is how 2D written to the frame buffer goes over 3D. With `u_ramped`, each colour
+/// goes through the gamma ramp in `u_ramp` (`gamma::Ramp::row`).
 pub const COVER_FRAGMENT: &str = "#version 330 core
 uniform sampler2D u_picture;
+uniform sampler2D u_ramp;
 uniform int u_key;
+uniform int u_ramped;
 in vec2 v_at;
 out vec4 o_color;
 void main() {
     vec4 texel = texture(u_picture, v_at);
     if (u_key != 0 && texel.r > 0.99 && texel.g < 0.01 && texel.b > 0.99) {
         discard;
+    }
+    if (u_ramped != 0) {
+        // Shade N is in the middle of the ramp's texel N; between two shades, between them.
+        vec3 at = (clamp(texel.rgb, 0.0, 1.0) * 255.0 + 0.5) / 256.0;
+        texel.rgb = vec3(texture(u_ramp, vec2(at.r, 0.5)).r, texture(u_ramp, vec2(at.g, 0.5)).g, texture(u_ramp, vec2(at.b, 0.5)).b);
     }
     o_color = texel;
 }
@@ -320,6 +329,8 @@ pub struct Cover {
     pub program: u32,
     pub turn: i32,
     pub key: i32,
+    ramped: i32,
+    ramp: i32,
     pub array: u32,
 }
 
@@ -328,14 +339,25 @@ impl Cover {
         let program = gl.program(COVER_VERTEX, COVER_FRAGMENT, &[])?;
         let mut array = 0;
         unsafe { (gl.gen_vertex_arrays)(1, &mut array) };
-        Ok(Cover { program, turn: gl.uniform(program, c"u_turn"), key: gl.uniform(program, c"u_key"), array })
+        Ok(Cover { program, turn: gl.uniform(program, c"u_turn"), key: gl.uniform(program, c"u_key"), ramped: gl.uniform(program, c"u_ramped"), ramp: gl.uniform(program, c"u_ramp"), array })
     }
 
     /// Draws the texture over the viewport. The caller has set the target,
     /// the viewport and blending.
     pub fn draw(&self, gl: &Gl, texture: u32, turn: bool, key: bool) {
+        self.draw_ramped(gl, texture, turn, key, None);
+    }
+
+    /// The same, through the gamma ramp in the texture `ramp`.
+    pub fn draw_ramped(&self, gl: &Gl, texture: u32, turn: bool, key: bool, ramp: Option<u32>) {
         unsafe {
             (gl.use_program)(self.program);
+            (gl.uniform_1i)(self.ramped, ramp.is_some() as i32);
+            (gl.uniform_1i)(self.ramp, 1);
+            if let Some(ramp) = ramp {
+                (gl.active_texture)(TEXTURE1);
+                (gl.bind_texture)(TEXTURE_2D, ramp);
+            }
             (gl.uniform_1i)(self.turn, turn as i32);
             (gl.uniform_1i)(self.key, key as i32);
             (gl.bind_vertex_array)(self.array);
